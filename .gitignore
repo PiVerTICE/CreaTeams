@@ -1,0 +1,5 @@
+# Fichiers du Mac
+.DS_Store
+
+# Dossier produit par outils/preparer-publication.py (pour Netlify ou GitHub Pages)
+publication/

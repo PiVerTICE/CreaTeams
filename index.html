@@ -1,0 +1,3680 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Sécurité dans la page (GitHub Pages ne permet pas d'en-têtes) : rien n'est chargé depuis un autre site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- Phase de test : la page n'apparaît pas dans les moteurs de recherche (retirer cette ligne pour la rendre trouvable). -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3a3db0">
+<meta name="description" content="Former des équipes au hasard : un chef d'équipe choisit des cartes cachées pour découvrir ses coéquipiers.">
+<title>Les chefs d'équipe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='21' y='20' width='22' height='32' rx='4' fill='%233a3db0'/%3E%3Cpath d='M22 16 L20 4 L27 9 L32 1 L37 9 L44 4 L42 16Z' fill='%23f3b200'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Chefs d'équipe">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root {
+  --fond: #f8f4ec;
+  --surface: #ffffff;
+  --surface-2: #f2ede3;
+  --champ: #ffffff;
+  --encre: #1d2130;
+  --encre-douce: #525a6e;
+  --sur-encre: #ffffff;
+  --bord: #d9d0bf;
+  --primaire: #3a3db0;
+  --primaire-fonce: #2a2c86;
+  --primaire-clair: #e7e8fb;
+  --primaire-bord: #a9abe8;
+  --primaire-texte: #2a2c86;
+  --or: #f3b200;
+  --or-fonce: #7a4f00;
+  --or-clair: #fff3cc;
+  --vert: #0f766e;
+  --danger: #b42318;
+  --danger-plein: #b42318;
+  --danger-clair: #fdecea;
+  --danger-bord: #eeb3ad;
+  --info-fond: #fff7e0;
+  --info-bord: #f0d58a;
+  --rayon: 18px;
+  --ombre: 0 1px 0 rgba(29, 33, 48, .06), 0 6px 20px rgba(29, 33, 48, .07);
+  --police: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color-scheme: light;
+}
+/* Thème sombre : salle peu éclairée ou projecteur trop lumineux. Les cartes gardent leurs couleurs. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fond: #13151d;
+    --surface: #1d2030;
+    --surface-2: #262a3d;
+    --champ: #161925;
+    --encre: #eef0f7;
+    --encre-douce: #a9b0c4;
+    --sur-encre: #13151d;
+    --bord: #3d4258;
+    --primaire: #5458d8;
+    --primaire-fonce: #4347c4;
+    --primaire-clair: #282c5c;
+    --primaire-bord: #5a5fb8;
+    --primaire-texte: #b9bcff;
+    --or-fonce: #f5cf5c;
+    --or-clair: #3a2f0e;
+    --vert: #4fd1b5;
+    --danger: #ff9b91;
+    --danger-plein: #c2382d;
+    --danger-clair: #3a1e1f;
+    --danger-bord: #7d3b36;
+    --info-fond: #322810;
+    --info-bord: #7a6423;
+    --ombre: 0 1px 0 rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fond: #13151d;
+  --surface: #1d2030;
+  --surface-2: #262a3d;
+  --champ: #161925;
+  --encre: #eef0f7;
+  --encre-douce: #a9b0c4;
+  --sur-encre: #13151d;
+  --bord: #3d4258;
+  --primaire: #5458d8;
+  --primaire-fonce: #4347c4;
+  --primaire-clair: #282c5c;
+  --primaire-bord: #5a5fb8;
+  --primaire-texte: #b9bcff;
+  --or-fonce: #f5cf5c;
+  --or-clair: #3a2f0e;
+  --vert: #4fd1b5;
+  --danger: #ff9b91;
+  --danger-plein: #c2382d;
+  --danger-clair: #3a1e1f;
+  --danger-bord: #7d3b36;
+  --info-fond: #322810;
+  --info-bord: #7a6423;
+  --ombre: 0 1px 0 rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--police);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { line-height: 1.2; }
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--primaire); outline-offset: 3px; }
+
+/* ---------- En-tête ---------- */
+.entete {
+  display: flex; align-items: center; gap: 12px;
+  max-width: 1180px; margin: 0 auto;
+  padding: 14px 16px;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+.entete .logo { width: 48px; height: 48px; flex: none; }
+.entete h1 { font-size: 1.45rem; margin: 0; letter-spacing: -.01em; }
+.entete p { margin: 0; color: var(--encre-douce); font-size: .95rem; }
+.entete .espace { flex: 1; }
+body[data-vue="tirage"] .entete { display: none; }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 10px 18px;
+  border-radius: 14px; border: 2px solid var(--bord);
+  background: var(--surface); cursor: pointer;
+  font-weight: 650; text-align: center; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { border-color: var(--encre-douce); }
+.btn:active:not([disabled]) { transform: translateY(1px); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.btn svg { width: 22px; height: 22px; flex: none; }
+.btn-primaire { background: var(--primaire); border-color: var(--primaire); color: #fff; }
+.btn-primaire:hover { background: var(--primaire-fonce); border-color: var(--primaire-texte); }
+.btn-danger { color: var(--danger); border-color: var(--danger-bord); }
+.btn-danger:hover { border-color: var(--danger); }
+.btn-danger-plein { background: var(--danger-plein); border-color: var(--danger-plein); color: #fff; }
+.btn-geant { min-height: 66px; font-size: 1.3rem; padding: 14px 28px; border-radius: 18px; width: 100%; }
+.btn-petit { min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+.btn-icone { min-width: 48px; padding: 0 10px; }
+
+/* ---------- Préparation ---------- */
+.preparation {
+  max-width: 1180px; margin: 0 auto;
+  padding: 0 16px 48px;
+  display: grid; gap: 20px;
+}
+@media (min-width: 920px) {
+  .preparation { grid-template-columns: 1.1fr 1fr; align-items: start; }
+  .preparation > .pleine-largeur { grid-column: 1 / -1; }
+}
+.panneau {
+  background: var(--surface); border: 1px solid var(--bord);
+  border-radius: var(--rayon); padding: 20px;
+  box-shadow: var(--ombre);
+  min-width: 0;
+}
+.panneau h2 { margin: 0 0 14px; font-size: 1.25rem; }
+.panneau h3 { margin: 22px 0 10px; font-size: 1.05rem; }
+.aide { color: var(--encre-douce); font-size: .95rem; margin: 6px 0 0; }
+
+.barre-classe { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.barre-classe .champ-classe { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; }
+.barre-classe label { font-weight: 650; font-size: .95rem; }
+select, input[type="text"], input[type="number"], textarea {
+  min-height: 48px; border: 2px solid var(--bord); border-radius: 12px;
+  background: var(--champ); padding: 8px 12px; width: 100%;
+}
+select { font-weight: 650; font-size: 1.05rem; }
+textarea { resize: vertical; min-height: 84px; }
+.infos-classe { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; color: var(--encre-douce); font-size: .95rem; }
+
+.selection-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.compteur { font-weight: 700; flex: 1 1 200px; }
+.compteur strong { font-size: 1.3rem; color: var(--primaire-texte); }
+.liste-eleves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.eleve {
+  display: flex; align-items: center; gap: 6px;
+  border: 2px solid var(--bord); border-radius: 14px; background: var(--surface);
+  padding-right: 4px; min-height: 54px;
+}
+.eleve.coche { border-color: var(--primaire-bord); background: var(--primaire-clair); }
+.eleve label { flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 4px 8px 12px; cursor: pointer; min-width: 0; }
+.eleve input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--primaire); flex: none; margin: 0; cursor: pointer; }
+.eleve .nom { font-weight: 650; overflow-wrap: anywhere; }
+.eleve:not(.coche) .nom { color: var(--encre-douce); text-decoration: line-through; text-decoration-thickness: 2px; }
+.eleve .etat-absent { font-size: .8rem; color: var(--encre-douce); font-weight: 600; }
+.badge-chef { display: inline-flex; align-items: center; gap: 2px; font-size: .85rem; font-weight: 700; color: var(--or-fonce); flex: none; }
+.badge-chef svg { width: 20px; height: 14px; }
+.btn-retirer {
+  width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; cursor: pointer;
+  color: var(--encre-douce); display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.btn-retirer:hover { background: var(--danger-clair); color: var(--danger); }
+.btn-retirer svg { width: 20px; height: 20px; }
+.ajout { display: grid; gap: 8px; margin-top: 16px; }
+.ajout label { font-weight: 650; }
+.ajout-ligne { display: flex; gap: 8px; align-items: stretch; }
+.ajout-ligne textarea { flex: 1; }
+.message { margin: 8px 0 0; font-weight: 650; }
+.message.erreur { color: var(--danger); }
+.message.info { color: var(--primaire-texte); }
+
+.choix-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choix-segment label, .choix-dos label {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  border: 2px solid var(--bord); border-radius: 14px; padding: 10px 12px; min-height: 54px; font-weight: 650; background: var(--surface);
+}
+.choix-segment input, .choix-dos input { width: 22px; height: 22px; accent-color: var(--primaire); margin: 0; flex: none; }
+.choix-segment label:has(input:checked), .choix-dos label:has(input:checked) { border-color: var(--primaire); background: var(--primaire-clair); }
+.stepper { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.stepper .btn { width: 56px; height: 56px; font-size: 1.6rem; padding: 0; }
+.stepper input { width: 90px; text-align: center; font-size: 1.4rem; font-weight: 800; min-height: 56px; }
+.stepper .libelle { font-weight: 650; flex: 1 1 100%; }
+.apercu { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+.apercu p { margin: 0; font-weight: 650; }
+.barres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.barre-equipe { display: flex; gap: 3px; padding: 5px; border-radius: 9px; background: var(--surface); border: 1px solid var(--bord); }
+.barre-equipe span { width: 12px; height: 18px; border-radius: 4px; background: var(--primaire); }
+.choix-dos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap: 8px; }
+.choix-dos .mini { display: flex; gap: 4px; margin-left: auto; }
+.choix-dos .mini svg { width: 26px; height: 26px; }
+.choix-dos label { min-width: 0; }
+.case-option { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.case-option input { width: 24px; height: 24px; accent-color: var(--primaire); margin: 0; flex: none; }
+.lancement { margin-top: 22px; }
+.bandeau-info {
+  border-radius: 14px; padding: 12px 14px; background: var(--info-fond); border: 2px solid var(--info-bord);
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+}
+.bandeau-info p { margin: 0; flex: 1 1 220px; font-weight: 600; }
+.dernier { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dernier p { margin: 0; flex: 1 1 200px; }
+.note-stockage { font-size: .9rem; color: var(--encre-douce); margin: 0; }
+.alerte-stockage { background: var(--danger-clair); border: 2px solid var(--danger-bord); color: var(--danger); border-radius: 14px; padding: 12px 14px; font-weight: 650; }
+
+/* ---------- Règles de groupe et sauvegarde ---------- */
+.liste-regles { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.regle { display: flex; align-items: center; gap: 10px; border: 2px solid var(--bord); border-radius: 14px; padding: 6px 6px 6px 12px; background: var(--surface); min-height: 54px; }
+.regle > svg { width: 26px; height: 26px; flex: none; }
+.regle.separer > svg { color: var(--danger); }
+.regle.ensemble > svg { color: var(--vert); }
+.regle .texte { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.regle .texte small { display: block; font-weight: 600; color: var(--encre-douce); font-size: .88rem; }
+.regle.inactive { border-style: dashed; background: transparent; }
+.regle.inactive .texte { color: var(--encre-douce); }
+.form-regle { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; }
+.form-regle label { display: flex; flex-direction: column; gap: 4px; font-weight: 650; font-size: .95rem; min-width: 0; }
+.form-regle .btn { grid-column: 1 / -1; }
+.actions-sauvegarde { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.toast {
+  position: fixed; z-index: 200; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 32px); width: max-content;
+  background: var(--encre); color: var(--sur-encre); border-radius: 16px;
+  padding: 12px 20px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+@media (max-width: 600px) { .form-regle { grid-template-columns: 1fr; } }
+
+/* ---------- Tirage ---------- */
+.scene {
+  display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 10px;
+  position: relative;
+}
+.barre-scene { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.barre-scene .progression { font-weight: 800; font-size: 1.05rem; margin-right: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.barre-scene .progression .logo { width: 36px; height: 36px; flex: none; }
+.barre-scene .progression small { display: block; font-weight: 600; color: var(--encre-douce); font-size: .85rem; }
+.bandeau-chef {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  background: var(--surface); border: 3px solid var(--couleur-equipe, var(--primaire));
+  border-radius: var(--rayon); padding: 10px 16px; box-shadow: var(--ombre);
+}
+.chef-bloc { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.chef-bloc .couronne { width: 54px; height: 38px; flex: none; }
+.chef-bloc .titre { font-size: .9rem; font-weight: 700; color: var(--encre-douce); text-transform: uppercase; letter-spacing: .04em; }
+.chef-bloc .nom-chef { font-size: clamp(1.5rem, 3.4vw, 2.6rem); font-weight: 850; line-height: 1.05; overflow-wrap: anywhere; }
+.equipe-en-cours { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 260px; }
+.pastille {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; font-weight: 700;
+  background: var(--surface-2); border: 2px solid var(--couleur-equipe, var(--bord));
+}
+.pastille svg { width: 20px; height: 14px; }
+.pastille.vide { border-style: dashed; color: var(--encre-douce); background: transparent; font-weight: 600; }
+.consigne { font-size: clamp(1.05rem, 2vw, 1.35rem); font-weight: 800; color: var(--couleur-equipe, var(--primaire)); flex: 1 1 100%; margin: 0; }
+.legende { font-size: .9rem; color: var(--encre-douce); display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.legende .etoile { width: 22px; height: 22px; border-radius: 50%; background: var(--or); color: #3b2a00; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--or-fonce); }
+.legende .etoile svg { width: 13px; height: 13px; }
+
+.grille {
+  flex: 1; min-height: 0; overflow: auto;
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+  gap: var(--ecart, 12px); padding: 8px;
+}
+.grille[data-dos="animaux"] { --dos-fond: #fde1cc; --dos-bord: #d9622b; --dos-motif: rgba(217, 98, 43, .18); }
+.grille[data-dos="objets"] { --dos-fond: #d8e5ff; --dos-bord: #2f62c9; --dos-motif: rgba(47, 98, 201, .18); }
+.grille[data-dos="espace"] { --dos-fond: #dedcff; --dos-bord: #4338ca; --dos-motif: rgba(67, 56, 202, .2); }
+.grille[data-dos="saisons"] { --dos-fond: #d8f1de; --dos-bord: #2f855a; --dos-motif: rgba(47, 133, 90, .2); }
+.grille[data-dos="formes"] { --dos-fond: #fde2ef; --dos-bord: #b83280; --dos-motif: rgba(184, 50, 128, .18); }
+.menu-plus { position: relative; }
+.menu-liste {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30;
+  display: grid; gap: 6px; min-width: 260px; padding: 10px;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+}
+.menu-liste .btn { justify-content: flex-start; width: 100%; }
+.menu-liste .btn .texte-long { display: inline !important; }
+.confort { display: grid; gap: 12px 28px; }
+@media (min-width: 720px) { .confort { grid-template-columns: 1fr 1fr; align-items: start; } }
+.champ-theme { border: 0; margin: 0; padding: 0; min-width: 0; }
+.champ-theme legend { font-weight: 650; margin-bottom: 8px; padding: 0; }
+.choix-segment.trois { grid-template-columns: repeat(3, 1fr); }
+.grille[inert] { pointer-events: none; }
+.carte {
+  width: var(--largeur-carte, 120px); aspect-ratio: 4 / 5; flex: none;
+  border: 0; padding: 0; background: none; cursor: pointer;
+  border-radius: 16px; perspective: 900px; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.carte:disabled { cursor: default; }
+.carte:not(:disabled):active { transform: scale(.96); }
+.carte-interieur {
+  position: relative; display: block; width: 100%; height: 100%;
+  transition: transform .55s cubic-bezier(.25, .8, .35, 1.15);
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+}
+.carte.retournee .carte-interieur { transform: rotateY(180deg); }
+.face {
+  position: absolute; inset: 0; border-radius: 16px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 3px 0 rgba(29, 33, 48, .12), 0 6px 14px rgba(29, 33, 48, .1);
+  overflow: hidden;
+}
+.face.dos {
+  transform: rotateY(0deg);
+  background-color: var(--dos-fond);
+  background-image: radial-gradient(circle, var(--dos-motif) 2.2px, transparent 2.6px);
+  background-size: 18px 18px;
+  border: 4px solid var(--dos-bord);
+}
+.carte:not(:disabled):hover .face.dos { box-shadow: 0 0 0 4px var(--or), 0 6px 14px rgba(29, 33, 48, .15); }
+.face.dos .illus {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: calc(var(--largeur-carte, 120px) * .62); height: calc(var(--largeur-carte, 120px) * .62);
+  background: #fff; border-radius: 50%; border: 3px solid var(--dos-bord);
+}
+.face.dos .illus svg { width: 80%; height: 80%; display: block; }
+.marque-suggestion {
+  position: absolute; top: 7%; right: 7%;
+  width: 28%; aspect-ratio: 1; min-width: 26px;
+  border-radius: 50%; background: var(--or); color: #3b2a00;
+  border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--or-fonce);
+  display: none; align-items: center; justify-content: center;
+}
+.marque-suggestion svg { width: 58%; height: 58%; }
+.carte.suggeree .marque-suggestion { display: flex; }
+.face.recto {
+  transform: rotateY(180deg);
+  background: #fff; color: #1d2130; border: 5px solid var(--couleur-equipe, var(--primaire));
+  padding: 8%; gap: 6%; text-align: center;
+}
+.face.recto .nom-carte { font-weight: 850; font-size: calc(var(--largeur-carte, 120px) * .17); line-height: 1.1; overflow-wrap: anywhere; hyphens: auto; }
+.face.recto .equipe-carte {
+  font-size: calc(var(--largeur-carte, 120px) * .095); font-weight: 750;
+  color: #fff; background: var(--couleur-equipe, var(--primaire)); border-radius: 999px; padding: 3% 9%;
+}
+
+.surcouche {
+  position: absolute; inset: 0; z-index: 20;
+  background: rgba(29, 33, 48, .55);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.surcouche[hidden] { display: none; }
+.boite-annonce {
+  background: var(--surface); border-radius: 26px; padding: clamp(20px, 4vw, 40px);
+  width: min(640px, 100%); max-height: 100%; overflow: auto;
+  text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  border: 6px solid var(--couleur-equipe, var(--primaire));
+  animation: apparition .35s ease-out;
+}
+.boite-annonce .surtitre { margin: 0; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-douce); }
+.boite-annonce .couronne-geante { width: clamp(80px, 14vw, 140px); height: auto; aspect-ratio: 48 / 32; margin: 10px auto 0; display: block; }
+.boite-annonce .nom-geant { font-size: clamp(2.2rem, 7vw, 4.6rem); font-weight: 900; margin: 6px 0; line-height: 1.05; overflow-wrap: anywhere; }
+.boite-annonce .nom-geant.roulette { color: var(--encre-douce); }
+.boite-annonce p { font-size: 1.15rem; margin: 8px 0; }
+.boite-annonce .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.boite-annonce .actions .btn { min-height: 58px; font-size: 1.1rem; padding: 10px 22px; }
+.boite-annonce .pastilles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 4px; }
+@keyframes apparition { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.panneau-equipes {
+  position: absolute; z-index: 15; right: 12px; top: 64px; bottom: 12px;
+  width: min(380px, calc(100% - 24px));
+  background: var(--surface); border-radius: var(--rayon); border: 1px solid var(--bord);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .2); padding: 16px; overflow: auto;
+}
+.panneau-equipes h2 { margin: 0 0 10px; font-size: 1.2rem; }
+.panneau-equipes .tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mini-equipe { border-left: 6px solid var(--couleur-equipe); padding: 6px 0 6px 12px; margin: 10px 0; }
+.mini-equipe h3 { margin: 0 0 4px; font-size: 1rem; }
+.mini-equipe ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.mini-equipe li { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.mini-equipe li svg { width: 20px; height: 14px; }
+.etiquette-encours { font-size: .8rem; font-weight: 750; background: var(--primaire-clair); color: var(--primaire-texte); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+
+/* ---------- Résultat ---------- */
+.resultat { max-width: 1280px; margin: 0 auto; padding: 0 16px 48px; }
+.resultat-tete { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 18px; }
+.resultat-tete .titres { flex: 1 1 280px; }
+.resultat-tete h2 { margin: 0; font-size: clamp(1.6rem, 3.5vw, 2.4rem); }
+.resultat-tete p { margin: 4px 0 0; color: var(--encre-douce); font-weight: 600; }
+.resultat-tete .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.equipes-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.carte-equipe {
+  background: var(--surface); border-radius: var(--rayon); overflow: hidden;
+  border: 3px solid var(--couleur-equipe); box-shadow: var(--ombre);
+}
+.carte-equipe header {
+  background: var(--couleur-equipe); color: #fff; padding: 10px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.carte-equipe .numero { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--couleur-equipe); font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 1.1rem; }
+.carte-equipe h3 { margin: 0; font-size: 1.2rem; }
+.carte-equipe ul { list-style: none; margin: 0; padding: 12px 16px 16px; display: grid; gap: 6px; }
+.carte-equipe li { font-size: clamp(1.1rem, 1.6vw, 1.35rem); font-weight: 650; overflow-wrap: anywhere; }
+.carte-equipe li.chef { display: flex; align-items: center; gap: 8px; font-weight: 850; }
+.carte-equipe li.chef svg { width: 32px; height: 22px; flex: none; }
+.carte-equipe li.chef small { font-size: .78rem; font-weight: 750; color: var(--or-fonce); background: var(--or-clair); border-radius: 999px; padding: 2px 8px; text-transform: uppercase; letter-spacing: .03em; }
+
+/* ---------- Correction, rôles, historique ---------- */
+.carte-equipe li .role {
+  font-size: .78rem; font-weight: 750; color: var(--primaire-texte); background: var(--primaire-clair);
+  border-radius: 999px; padding: 2px 8px; margin-left: 8px; white-space: nowrap; vertical-align: middle;
+}
+.place {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px;
+  border: 2px dashed var(--bord); cursor: pointer; overflow-wrap: anywhere;
+}
+.place:hover { border-color: var(--encre-douce); }
+.place:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; }
+.place[aria-pressed="true"] { border-style: solid; border-color: var(--primaire); background: var(--primaire-clair); box-shadow: 0 0 0 3px var(--primaire-clair); }
+.historique { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+.historique-grille { display: grid; gap: 20px; margin-bottom: 20px; }
+@media (min-width: 920px) { .historique-grille { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+.historique .panneau h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.tableau-defilant { overflow-x: auto; margin-top: 10px; }
+.tableau { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.tableau th, .tableau td { padding: 8px 10px; border-bottom: 1px solid var(--bord); text-align: left; white-space: nowrap; }
+.tableau td { text-align: center; font-weight: 750; }
+.tableau thead th { font-size: .8rem; color: var(--encre-douce); text-transform: uppercase; letter-spacing: .04em; }
+.tableau td.zero { color: var(--encre-douce); font-weight: 500; }
+.liste-paires { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.liste-paires li { display: flex; justify-content: space-between; gap: 10px; font-weight: 650; padding: 6px 0; border-bottom: 1px solid var(--bord); }
+.liste-paires .compte { color: var(--encre-douce); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tirage-passe { border-top: 1px solid var(--bord); padding: 10px 0; }
+.tirage-passe summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.tirage-passe ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+/* ---------- Composition des équipes ---------- */
+.composition { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+.composition-grille { display: grid; gap: 20px; }
+@media (min-width: 920px) { .composition-grille { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+.tableau-etiquettes td { text-align: center; }
+.tableau-etiquettes input { width: 24px; height: 24px; accent-color: var(--primaire); margin: 0; cursor: pointer; vertical-align: middle; }
+.tableau-etiquettes tr.absent th { color: var(--encre-douce); font-weight: 500; }
+.tableau-etiquettes tfoot th, .tableau-etiquettes tfoot td { font-size: .88rem; color: var(--encre-douce); border-bottom: 0; }
+.entete-etiquette { display: inline-flex; align-items: center; gap: 2px; text-transform: none; letter-spacing: 0; font-size: .92rem; color: var(--encre); }
+.entete-etiquette .btn-retirer { width: 32px; height: 32px; }
+.resume-composition { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 4px; font-weight: 600; }
+.resume-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 0; margin: 0; }
+.resume-etiquettes span { font-size: .8rem; font-weight: 700; border: 1.5px solid var(--bord); border-radius: 999px; padding: 2px 8px; color: var(--encre-douce); }
+
+/* ---------- Échange animé (correction) ---------- */
+.fantome {
+  position: fixed; z-index: 300; pointer-events: none; box-sizing: border-box;
+  display: flex; align-items: center; padding: 6px 12px; border-radius: 12px;
+  background: var(--surface); color: var(--encre); border: 2px solid var(--primaire);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .28);
+  font-weight: 750; font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.place.vient-d-echanger { border-style: solid; border-color: var(--primaire); animation: echange-flash 1.2s ease-out; }
+@keyframes echange-flash { 0%, 55% { background: var(--primaire-clair); box-shadow: 0 0 0 4px var(--primaire-clair); } }
+
+/* ---------- Qui a travaillé avec qui ---------- */
+.matrice { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.matrice th, .matrice td { border: 1px solid var(--bord); padding: 0; }
+.matrice tbody th { position: sticky; left: 0; z-index: 1; background: var(--surface); padding: 4px 10px; text-align: left; white-space: nowrap; font-weight: 650; }
+.matrice thead th { vertical-align: bottom; padding: 6px 2px; background: var(--surface); }
+.matrice thead .coin { position: sticky; left: 0; z-index: 2; }
+.matrice .vertical { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-weight: 650; font-size: .85rem; }
+.matrice td { width: 34px; min-width: 34px; height: 34px; text-align: center; font-weight: 750; background: color-mix(in srgb, var(--primaire) var(--intensite, 0%), var(--surface)); }
+.matrice td.jamais { background: var(--surface); }
+.matrice td.diagonale { background: var(--surface-2); }
+.installation { grid-column: 1 / -1; }
+.installation h3 { margin: 4px 0 8px; }
+
+/* ---------- Mode immersif (iPhone et vues intégrées sans plein écran natif) ---------- */
+body.immersif { overflow: hidden; }
+body.immersif #app {
+  position: fixed; inset: 0; z-index: 50;
+  overflow: auto; -webkit-overflow-scrolling: touch;
+  background: var(--fond);
+}
+body.immersif .scene { height: 100%; }
+
+/* ---------- Fenêtre modale ---------- */
+.modale-fond { position: fixed; inset: 0; z-index: 100; background: rgba(29, 33, 48, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modale { background: var(--surface); border-radius: 22px; padding: 22px; width: min(460px, 100%); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+.modale h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.modale p { margin: 0 0 14px; }
+.modale-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* ---------- Impression ---------- */
+#impression { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; font-size: 12pt; }
+  #app, #modale-racine, #annonce { display: none !important; }
+  body.immersif #app { display: none !important; }
+  #impression { display: block; color: #000; }
+  #impression h1 { font-size: 20pt; margin: 0 0 2mm; }
+  #impression .sous-titre { margin: 0 0 8mm; font-size: 11pt; }
+  .imp-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .imp-equipe { border: 1.5pt solid #000; border-radius: 3mm; padding: 4mm 5mm; break-inside: avoid; page-break-inside: avoid; }
+  .imp-equipe h2 { font-size: 14pt; margin: 0 0 3mm; }
+  .imp-equipe ul { margin: 0; padding-left: 0; list-style: none; }
+  .imp-equipe li { font-size: 13pt; margin: 1.5mm 0; }
+  .imp-equipe li.chef { font-weight: 800; }
+  .imp-equipe li.chef svg { width: 8mm; height: 5.5mm; vertical-align: -1mm; margin-right: 1.5mm; }
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .entete h1 { font-size: 1.25rem; }
+  .panneau { padding: 16px; }
+  .barre-scene .btn .texte-long, .entete .btn .texte-long { display: none; }
+  .entete p { display: none; }
+  .barre-scene .btn { padding: 8px 10px; }
+  .bandeau-chef { padding: 8px 12px; }
+  .chef-bloc .couronne { width: 40px; height: 28px; }
+  .panneau-equipes { top: auto; height: 70%; }
+}
+@media (max-width: 380px) {
+  .choix-segment, .choix-dos { grid-template-columns: 1fr; }
+}
+
+/* ---------- Animations réduites ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Illustrations originales (dos des cartes, couronne, icônes) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <rect x="5" y="25" width="20" height="28" rx="4" fill="#d9622b" transform="rotate(-13 15 39)"/>
+    <rect x="39" y="25" width="20" height="28" rx="4" fill="#2f62c9" transform="rotate(13 49 39)"/>
+    <rect x="21" y="21" width="22" height="32" rx="4" fill="#3a3db0"/>
+    <circle cx="32" cy="37" r="5" fill="#fff"/>
+    <path d="M22 17 L20 5 L27 10 L32 2 L37 10 L44 5 L42 17Z" fill="#f3b200" stroke="#7a4f00" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="couronne" viewBox="0 0 48 32">
+    <path d="M5 27 L3 8 L15 16 L24 3 L33 16 L45 8 L43 27Z" fill="#f3b200" stroke="#7a4f00" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="24" cy="19" r="3.2" fill="#fff"/>
+    <circle cx="13" cy="21" r="2" fill="#fff"/>
+    <circle cx="35" cy="21" r="2" fill="#fff"/>
+  </symbol>
+  <symbol id="etincelle" viewBox="0 0 24 24">
+    <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="croix" viewBox="0 0 24 24">
+    <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="annuler" viewBox="0 0 24 24">
+    <path d="M9 14 L4 9 L9 4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4 9 H14 A6 6 0 0 1 14 21 H9" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="plein-ecran" viewBox="0 0 24 24">
+    <path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="quitter-plein-ecran" viewBox="0 0 24 24">
+    <path d="M9 4 V9 H4 M20 9 H15 V4 M15 20 V15 H20 M4 15 H9 V20" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="groupes" viewBox="0 0 24 24">
+    <circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="16.5" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M2.5 19 A5.5 5.5 0 0 1 13.5 19 M13 14.5 A4.5 4.5 0 0 1 21.5 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="imprimer" viewBox="0 0 24 24">
+    <path d="M7 9 V3 H17 V9 M7 17 H4 V9 H20 V17 H17 M7 14 H17 V21 H7Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="rejouer" viewBox="0 0 24 24">
+    <path d="M20 12 A8 8 0 1 1 17 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M18 2 V6.5 H13.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="stop" viewBox="0 0 24 24">
+    <rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="suivant" viewBox="0 0 24 24">
+    <path d="M5 12 H19 M13 6 L19 12 L13 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="ensemble" viewBox="0 0 24 24">
+    <path d="M10 14 L14 10 M8.8 11.2 L6.6 13.4 A3.6 3.6 0 0 0 11.7 18.5 L13.9 16.3 M15.2 12.8 L17.4 10.6 A3.6 3.6 0 0 0 12.3 5.5 L10.1 7.7" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="separer" viewBox="0 0 24 24">
+    <circle cx="6.5" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.3"/>
+    <circle cx="17.5" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2.3"/>
+    <path d="M12 3 V21" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="2.5 3"/>
+  </symbol>
+  <symbol id="copier" viewBox="0 0 24 24">
+    <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M15.5 8.5 V6 A2 2 0 0 0 13.5 4 H6 A2 2 0 0 0 4 6 V13.5 A2 2 0 0 0 6 15.5 H8.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="telecharger" viewBox="0 0 24 24">
+    <path d="M12 4 V15 M7 10 L12 15 L17 10 M5 20 H19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="importer" viewBox="0 0 24 24">
+    <path d="M12 15 V4 M7 9 L12 4 L17 9 M5 20 H19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="echanger" viewBox="0 0 24 24">
+    <path d="M4 8 H18 M14 4 L18 8 L14 12 M20 16 H6 M10 12 L6 16 L10 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="retard" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M2.5 20 A6.5 6.5 0 0 1 15.5 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M19 8 V14 M16 11 H22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="historique" viewBox="0 0 24 24">
+    <path d="M3.5 12 A8.5 8.5 0 1 0 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M3 3 V7.5 H7.5 M12 7.5 V12 L15 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="son" viewBox="0 0 24 24">
+    <path d="M4 9 H8 L13 5 V19 L8 15 H4Z" fill="currentColor"/>
+    <path d="M16.5 8.5 A5 5 0 0 1 16.5 15.5 M19 6 A8.5 8.5 0 0 1 19 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="muet" viewBox="0 0 24 24">
+    <path d="M4 9 H8 L13 5 V19 L8 15 H4Z" fill="currentColor"/>
+    <path d="M16 9 L22 15 M22 9 L16 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="2.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/><circle cx="19" cy="12" r="2.3" fill="currentColor"/>
+  </symbol>
+
+  <!-- Espace -->
+  <symbol id="espace-0" viewBox="0 0 64 64"><!-- planète -->
+    <ellipse cx="32" cy="34" rx="27" ry="8" fill="none" stroke="#7c3aed" stroke-width="3.5" transform="rotate(-18 32 34)"/>
+    <circle cx="32" cy="32" r="15" fill="#f59e0b"/>
+    <path d="M19 27 Q32 31 45 26 M18 36 Q32 40 46 34" stroke="#d97706" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M6.3 42.3 A27 8 -18 0 0 57.7 25.7" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="espace-1" viewBox="0 0 64 64"><!-- lune -->
+    <path d="M38 8 A24 24 0 1 0 56 44 A18 18 0 1 1 38 8Z" fill="#facc15"/>
+    <circle cx="22" cy="38" r="3.5" fill="#eab308"/><circle cx="30" cy="48" r="2.5" fill="#eab308"/><circle cx="18" cy="26" r="2" fill="#eab308"/>
+  </symbol>
+  <symbol id="espace-2" viewBox="0 0 64 64"><!-- étoile -->
+    <path d="M32 11 L37.6 25.3 L52.9 26.2 L41 35.9 L44.9 50.8 L32 42.5 L19.1 50.8 L23 35.9 L11.1 26.2 L26.4 25.3Z" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="espace-3" viewBox="0 0 64 64"><!-- comète -->
+    <path d="M8 48 L34 30 M14 56 L38 37 M6 38 L30 26" stroke="#93c5fd" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="42" cy="24" r="12" fill="#3b82f6"/><circle cx="45" cy="21" r="5" fill="#dbeafe"/>
+  </symbol>
+  <symbol id="espace-4" viewBox="0 0 64 64"><!-- soucoupe -->
+    <path d="M24 48 L19 57 M40 48 L45 57" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M19 37 A13 13 0 0 1 45 37Z" fill="#7dd3fc" stroke="#475569" stroke-width="2.2"/>
+    <ellipse cx="32" cy="39" rx="25" ry="8" fill="#a3b1c6" stroke="#475569" stroke-width="2.2"/>
+    <circle cx="18" cy="40" r="2.3" fill="#fde047"/><circle cx="32" cy="43" r="2.3" fill="#fde047"/><circle cx="46" cy="40" r="2.3" fill="#fde047"/>
+  </symbol>
+  <symbol id="espace-5" viewBox="0 0 64 64"><!-- satellite -->
+    <path d="M22 32 H26 M38 32 H42 M32 26 V18" stroke="#475569" stroke-width="2.2"/>
+    <rect x="5" y="26" width="17" height="12" rx="1.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+    <rect x="42" y="26" width="17" height="12" rx="1.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+    <path d="M13.5 26 V38 M50.5 26 V38" stroke="#bfdbfe" stroke-width="1.6"/>
+    <rect x="26" y="25" width="12" height="14" rx="2.5" fill="#e2e8f0" stroke="#475569" stroke-width="2.2"/>
+    <circle cx="32" cy="15" r="3.5" fill="#ef4444"/>
+  </symbol>
+
+  <!-- Saisons -->
+  <symbol id="saisons-0" viewBox="0 0 64 64"><!-- flocon -->
+    <g stroke="#0ea5e9" stroke-width="3.6" stroke-linecap="round" fill="none">
+      <path d="M32 8 V56 M11.2 20 L52.8 44 M11.2 44 L52.8 20"/>
+      <path d="M26 12 L32 18 L38 12 M26 52 L32 46 L38 52 M13 28 L19 26 L17 18 M51 36 L45 38 L47 46 M13 36 L19 38 L17 46 M51 28 L45 26 L47 18"/>
+    </g>
+  </symbol>
+  <symbol id="saisons-1" viewBox="0 0 64 64"><!-- fleur -->
+    <path d="M32 38 V58" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M32 52 Q42 42 48 47 Q41 55 32 53Z" fill="#22c55e"/>
+    <circle cx="32" cy="18" r="8" fill="#f472b6"/><circle cx="43" cy="26" r="8" fill="#f472b6"/><circle cx="39" cy="39" r="8" fill="#f472b6"/>
+    <circle cx="25" cy="39" r="8" fill="#f472b6"/><circle cx="21" cy="26" r="8" fill="#f472b6"/>
+    <circle cx="32" cy="30" r="6.5" fill="#facc15"/>
+  </symbol>
+  <symbol id="saisons-2" viewBox="0 0 64 64"><!-- soleil -->
+    <path d="M48 32 H56 M43.3 43.3 L49 49 M32 48 V56 M20.7 43.3 L15 49 M16 32 H8 M20.7 20.7 L15 15 M32 16 V8 M43.3 20.7 L49 15" stroke="#f59e0b" stroke-width="3.8" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="12" fill="#facc15"/>
+  </symbol>
+  <symbol id="saisons-3" viewBox="0 0 64 64"><!-- feuille d'automne -->
+    <path d="M14 50 Q10 20 50 11 Q54 46 14 50Z" fill="#ea580c"/>
+    <path d="M14 50 Q30 34 46 16 M24 40 L22 30 M32 32 L40 33 M30 34 L28 22" stroke="#9a3412" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M14 50 L7 57" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="saisons-4" viewBox="0 0 64 64"><!-- parapluie -->
+    <path d="M32 33 V50 A5 5 0 0 1 22 50" stroke="#475569" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M8 33 A24 24 0 0 1 56 33 Q50 28 44 33 Q38 28 32 33 Q26 28 20 33 Q14 28 8 33Z" fill="#8b5cf6"/>
+    <path d="M32 8 V10" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 44 Q50 48 48 50 Q46 48 48 44Z M53 52 Q55 56 53 58 Q51 56 53 52Z" fill="#38bdf8"/>
+  </symbol>
+  <symbol id="saisons-5" viewBox="0 0 64 64"><!-- arc-en-ciel -->
+    <path d="M8 46 A24 24 0 0 1 56 46" stroke="#ef4444" stroke-width="5" fill="none"/>
+    <path d="M14 46 A18 18 0 0 1 50 46" stroke="#f59e0b" stroke-width="5" fill="none"/>
+    <path d="M20 46 A12 12 0 0 1 44 46" stroke="#22c55e" stroke-width="5" fill="none"/>
+    <path d="M26 46 A6 6 0 0 1 38 46" stroke="#3b82f6" stroke-width="5" fill="none"/>
+    <ellipse cx="11" cy="48" rx="8" ry="5" fill="#cbd5e1"/><ellipse cx="53" cy="48" rx="8" ry="5" fill="#cbd5e1"/>
+  </symbol>
+
+  <!-- Formes géométriques -->
+  <symbol id="formes-0" viewBox="0 0 64 64"><circle cx="32" cy="32" r="19" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/></symbol>
+  <symbol id="formes-1" viewBox="0 0 64 64"><path d="M32 12 L53 49 L11 49Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="formes-2" viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="3" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/></symbol>
+  <symbol id="formes-3" viewBox="0 0 64 64"><path d="M51 32 L41.5 48.5 L22.5 48.5 L13 32 L22.5 15.5 L41.5 15.5Z" fill="#3b82f6" stroke="#1e40af" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="formes-4" viewBox="0 0 64 64"><path d="M32 9 L53 32 L32 55 L11 32Z" fill="#a855f7" stroke="#6b21a8" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="formes-5" viewBox="0 0 64 64"><path d="M32 13 L50.1 26.1 L43.2 47.4 L20.8 47.4 L13.9 26.1Z" fill="#ec4899" stroke="#9d174d" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+
+  <!-- Animaux -->
+  <symbol id="animaux-0" viewBox="0 0 64 64"><!-- renard -->
+    <path d="M10 12 L23 25 L41 25 L54 12 L51 36 Q32 58 13 36Z" fill="#ef7a2d"/>
+    <path d="M10 12 L16 30 L23 25Z M54 12 L48 30 L41 25Z" fill="#b5501a"/>
+    <path d="M18 38 Q32 54 46 38 Q38 44 32 44 Q26 44 18 38Z" fill="#fff"/>
+    <circle cx="25" cy="33" r="2.8" fill="#1f2433"/><circle cx="39" cy="33" r="2.8" fill="#1f2433"/>
+    <circle cx="32" cy="46" r="2.6" fill="#1f2433"/>
+  </symbol>
+  <symbol id="animaux-1" viewBox="0 0 64 64"><!-- hibou -->
+    <path d="M14 22 L19 10 L27 18Z M50 22 L45 10 L37 18Z" fill="#7c5434"/>
+    <ellipse cx="32" cy="36" rx="19" ry="21" fill="#9a6a42"/>
+    <ellipse cx="32" cy="44" rx="11" ry="10" fill="#e3c59c"/>
+    <circle cx="24.5" cy="29" r="7.5" fill="#fff"/><circle cx="39.5" cy="29" r="7.5" fill="#fff"/>
+    <circle cx="24.5" cy="29" r="3.6" fill="#1f2433"/><circle cx="39.5" cy="29" r="3.6" fill="#1f2433"/>
+    <path d="M29 36 L35 36 L32 41Z" fill="#f2a516"/>
+  </symbol>
+  <symbol id="animaux-2" viewBox="0 0 64 64"><!-- chat -->
+    <path d="M13 20 L20 8 L28 19 L36 19 L44 8 L51 20 L51 39 Q51 54 32 54 Q13 54 13 39Z" fill="#7d8597"/>
+    <path d="M17 18 L20 12 L24 18Z M47 18 L44 12 L40 18Z" fill="#f4b6c6"/>
+    <ellipse cx="24.5" cy="34" rx="3.4" ry="4.4" fill="#f5d33f"/><ellipse cx="39.5" cy="34" rx="3.4" ry="4.4" fill="#f5d33f"/>
+    <ellipse cx="24.5" cy="34" rx="1.2" ry="3.4" fill="#1f2433"/><ellipse cx="39.5" cy="34" rx="1.2" ry="3.4" fill="#1f2433"/>
+    <path d="M29.5 41 L34.5 41 L32 44Z" fill="#f08aa8"/>
+    <path d="M8 40 L22 42 M8 46 L22 44 M56 40 L42 42 M56 46 L42 44" stroke="#e7e9ee" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="animaux-3" viewBox="0 0 64 64"><!-- poisson -->
+    <path d="M44 32 L58 20 L56 32 L58 44Z" fill="#1c7fc0"/>
+    <path d="M6 32 Q26 10 47 32 Q26 54 6 32Z" fill="#2ea3e6"/>
+    <path d="M28 21 Q33 32 28 43" stroke="#bfe6fb" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M24 17 Q30 10 36 18" fill="#1c7fc0"/>
+    <circle cx="17" cy="29" r="3.6" fill="#fff"/><circle cx="17" cy="29" r="1.8" fill="#1f2433"/>
+  </symbol>
+  <symbol id="animaux-4" viewBox="0 0 64 64"><!-- tortue -->
+    <rect x="15" y="38" width="8" height="10" rx="3.5" fill="#7fd39a"/><rect x="36" y="38" width="8" height="10" rx="3.5" fill="#7fd39a"/>
+    <circle cx="52" cy="35" r="7" fill="#7fd39a"/><circle cx="54.5" cy="33.5" r="1.5" fill="#1f2433"/>
+    <path d="M8 41 Q30 8 52 41Z" fill="#1f9d55"/>
+    <path d="M24 30 L30 25 L36 30 L36 36 L30 39 L24 36Z" fill="#5ccf86"/>
+    <rect x="7" y="39" width="46" height="5" rx="2.5" fill="#167a42"/>
+  </symbol>
+  <symbol id="animaux-5" viewBox="0 0 64 64"><!-- poussin -->
+    <circle cx="32" cy="37" r="18" fill="#f8cf2d"/>
+    <path d="M26 20 Q28 12 32 19 Q35 11 38 20" stroke="#d9a90f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="25.5" cy="33" r="2.6" fill="#1f2433"/><circle cx="38.5" cy="33" r="2.6" fill="#1f2433"/>
+    <path d="M28.5 38 L35.5 38 L32 43.5Z" fill="#f07c22"/>
+    <path d="M14 39 Q19 48 26 44 M50 39 Q45 48 38 44" stroke="#d9a90f" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Objets -->
+  <symbol id="objets-0" viewBox="0 0 64 64"><!-- fusée -->
+    <path d="M22 33 L13 46 L23 43Z M42 33 L51 46 L41 43Z" fill="#e5484d"/>
+    <path d="M26 42 L32 56 L38 42Z" fill="#f5a524"/>
+    <path d="M32 6 Q45 19 42 42 L22 42 Q19 19 32 6Z" fill="#eef1f6" stroke="#46526b" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="32" cy="25" r="5.5" fill="#43b6f0" stroke="#46526b" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="objets-1" viewBox="0 0 64 64"><!-- crayon -->
+    <g transform="rotate(-40 32 32)">
+      <rect x="9" y="25" width="34" height="14" rx="2" fill="#f8cf2d"/>
+      <rect x="9" y="25" width="7" height="14" rx="2" fill="#f08aa8"/>
+      <rect x="16" y="25" width="4" height="14" fill="#c4cbd6"/>
+      <path d="M43 25 L57 32 L43 39Z" fill="#f6dfb0"/>
+      <path d="M52 29.5 L57 32 L52 34.5Z" fill="#1f2433"/>
+      <path d="M20 32 H43" stroke="#d9a90f" stroke-width="1.6"/>
+    </g>
+  </symbol>
+  <symbol id="objets-2" viewBox="0 0 64 64"><!-- ampoule -->
+    <path d="M32 7 A16 16 0 0 1 42 36.5 L40.5 44 L23.5 44 L22 36.5 A16 16 0 0 1 32 7Z" fill="#fde047" stroke="#b98a00" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M27.5 36 L29.5 26 L34.5 26 L36.5 36" stroke="#b98a00" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24" y="46" width="16" height="4.5" rx="2" fill="#6b7489"/><rect x="26.5" y="52" width="11" height="4.5" rx="2" fill="#6b7489"/>
+  </symbol>
+  <symbol id="objets-3" viewBox="0 0 64 64"><!-- ballon -->
+    <circle cx="32" cy="32" r="21" fill="#fff"/>
+    <path d="M32 11 A21 21 0 0 1 53 32 L32 32Z" fill="#e5484d"/>
+    <path d="M53 32 A21 21 0 0 1 32 53 L32 32Z" fill="#f8cf2d"/>
+    <path d="M32 53 A21 21 0 0 1 11 32 L32 32Z" fill="#2f62c9"/>
+    <circle cx="32" cy="32" r="21" fill="none" stroke="#2b3245" stroke-width="2.2"/>
+    <circle cx="32" cy="32" r="4.5" fill="#fff" stroke="#2b3245" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="objets-4" viewBox="0 0 64 64"><!-- livre -->
+    <path d="M9 17 Q20 13 32 19 L32 51 Q20 45 9 49Z" fill="#5b8def" stroke="#1d3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M55 17 Q44 13 32 19 L32 51 Q44 45 55 49Z" fill="#9dbcf7" stroke="#1d3a8a" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M14 26 Q20 24 27 27 M14 33 Q20 31 27 34 M37 27 Q44 24 50 26 M37 34 Q44 31 50 33" stroke="#1d3a8a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="objets-5" viewBox="0 0 64 64"><!-- cerf-volant -->
+    <path d="M30 45 Q24 51 31 54 Q38 57 33 61" stroke="#46526b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M28 51 L32 49 L32 53Z" fill="#e5484d"/><path d="M30 57 L34 55 L34 59Z" fill="#f5a524"/>
+    <path d="M32 5 L49 27 L32 45 L15 27Z" fill="#9b5de5"/>
+    <path d="M32 5 L49 27 L32 27Z M32 27 L32 45 L15 27Z" fill="#c39bf0"/>
+    <path d="M32 5 V45 M15 27 H49" stroke="#fff" stroke-width="2"/>
+  </symbol>
+</svg>
+
+<div id="app">
+  <header class="entete">
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <div>
+      <h1>Les chefs d'équipe</h1>
+      <p>Des équipes au hasard, choisies carte par carte</p>
+    </div>
+    <span class="espace"></span>
+    <span id="emplacement-plein-ecran"></span>
+  </header>
+  <main id="vue"></main>
+</div>
+
+<div id="impression" aria-hidden="true"></div>
+<div id="annonce" class="sr" aria-live="polite" aria-atomic="true"></div>
+<div id="modale-racine"></div>
+<div id="toast" class="toast" hidden></div>
+
+<noscript><p style="padding:16px">Cette application a besoin de JavaScript pour fonctionner.</p></noscript>
+
+<script id="logique">
+/* Logique des Chefs d'équipe : données, répartition, tirage, règles, rôles, historique.
+   Aucun accès à la page ni au stockage : ce bloc est chargé tel quel par les tests (tests/logique.test.mjs). */
+(function (racine) {
+  'use strict';
+
+  const VERSION_DONNEES = 1;
+  const ROLES = [
+    { cle: 'secretaire', libelle: 'Secrétaire' },
+    { cle: 'temps', libelle: 'Gardien du temps' },
+    { cle: 'porte-parole', libelle: 'Porte-parole' },
+    { cle: 'materiel', libelle: 'Responsable du matériel' },
+    { cle: 'mediateur', libelle: 'Médiateur' }
+  ];
+  const DELAIS = [0, 3, 4, 6, 10];     // secondes avant le chef suivant (0 : au toucher)
+  const ETIQUETTES_MAX = 8;            // étiquettes par classe
+  const HISTORIQUE_MAX = 30;           // tirages gardés dans l'historique
+  const DOS_CARTES = {
+    animaux: { libelle: 'Animaux', equipes: ['Les Renards', 'Les Hiboux', 'Les Chats', 'Les Poissons', 'Les Tortues', 'Les Poussins', 'Les Dauphins', 'Les Pandas', 'Les Castors', 'Les Hérissons', 'Les Koalas', 'Les Écureuils', 'Les Loutres', 'Les Lynx', 'Les Abeilles', 'Les Phoques'] },
+    objets: { libelle: 'Objets', equipes: ['Les Fusées', 'Les Crayons', 'Les Ampoules', 'Les Ballons', 'Les Livres', 'Les Cerfs-volants', 'Les Boussoles', 'Les Loupes', 'Les Pinceaux', 'Les Sabliers', 'Les Globes', 'Les Aimants', 'Les Lanternes', 'Les Trompettes', 'Les Toupies', 'Les Gommes'] },
+    espace: { libelle: 'Espace', equipes: ['Les Planètes', 'Les Lunes', 'Les Étoiles', 'Les Comètes', 'Les Soucoupes', 'Les Satellites', 'Les Galaxies', 'Les Astronautes', 'Les Météores', 'Les Nébuleuses', 'Les Astéroïdes', 'Les Constellations', 'Les Éclipses', 'Les Aurores', 'Les Pulsars', 'Les Quasars'] },
+    saisons: { libelle: 'Saisons', equipes: ['Les Flocons', 'Les Fleurs', 'Les Soleils', 'Les Feuilles', 'Les Parapluies', 'Les Arcs-en-ciel', 'Les Bourgeons', 'Les Tournesols', 'Les Givres', 'Les Jonquilles', 'Les Cigales', 'Les Châtaignes', 'Les Averses', 'Les Coquelicots', 'Les Hirondelles', 'Les Brises'] },
+    formes: { libelle: 'Formes', equipes: ['Les Cercles', 'Les Triangles', 'Les Carrés', 'Les Hexagones', 'Les Losanges', 'Les Pentagones', 'Les Spirales', 'Les Cubes', 'Les Sphères', 'Les Pyramides', 'Les Octogones', 'Les Ovales', 'Les Prismes', 'Les Cylindres', 'Les Trapèzes', 'Les Rectangles'] }
+  };
+  const NOMS_DEMO = ['Adam', 'Alice', 'Chloé', 'Emma', 'Hugo', 'Inès', 'Jules', 'Léa', 'Louis', 'Lucas', 'Manon', 'Nina', 'Noah', 'Sacha', 'Zoé'];
+
+  function entierAleatoire(n) {
+    if (n <= 1) return 0;
+    if (globalThis.crypto && globalThis.crypto.getRandomValues) {
+      const limite = Math.floor(0x100000000 / n) * n;
+      const tampon = new Uint32Array(1);
+      do { globalThis.crypto.getRandomValues(tampon); } while (tampon[0] >= limite);
+      return tampon[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+  function melanger(tableau) {
+    const t = tableau.slice();
+    for (let i = t.length - 1; i > 0; i--) {
+      const j = entierAleatoire(i + 1);
+      [t[i], t[j]] = [t[j], t[i]];
+    }
+    return t;
+  }
+  function nouvelId(prefixe) {
+    return prefixe + '-' + Date.now().toString(36) + '-' + entierAleatoire(0xffffff).toString(36);
+  }
+  function pluriel(n, singulier, plurielForme) {
+    return n + ' ' + (n > 1 ? (plurielForme || singulier + 's') : singulier);
+  }
+  function nettoyerNom(nom) {
+    return String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+  function comparerNoms(a, b) {
+    return a.localeCompare(b, 'fr', { sensitivity: 'base' });
+  }
+  function formaterDate(iso) {
+    try {
+      return new Date(iso).toLocaleString('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  function preferencesParDefaut() {
+    return { son: true, theme: 'auto', modeTableau: false };
+  }
+  function normaliserPreferences(p) {
+    const r = Object.assign(preferencesParDefaut(), p && typeof p === 'object' ? p : {});
+    return { son: r.son !== false, theme: ['auto', 'clair', 'sombre'].includes(r.theme) ? r.theme : 'auto', modeTableau: r.modeTableau === true };
+  }
+  function reglagesParDefaut() {
+    return { mode: 'taille', taille: 3, nombre: 4, dos: 'animaux', suggestions: true, delai: 4, roles: [], equilibrer: true };
+  }
+  function nouvelleClasse(nom, noms) {
+    return {
+      id: nouvelId('classe'),
+      nom: nettoyerNom(nom) || 'Ma classe',
+      eleves: (noms || []).map((n) => ({ id: nouvelId('eleve'), nom: nettoyerNom(n), selectionne: true, etiquettes: [] })).filter((e) => e.nom),
+      reglages: reglagesParDefaut(),
+      compteurChefs: {},
+      compteurBinomes: {},
+      regles: [],
+      etiquettes: [],
+      compteurRoles: {},
+      historiqueTirages: [],
+      nbTirages: 0,
+      tirage: null,
+      dernierResultat: null
+    };
+  }
+  function donneesInitiales() {
+    const classe = nouvelleClasse('Ma classe', NOMS_DEMO);
+    return { version: VERSION_DONNEES, classeActive: classe.id, classes: [classe], preferences: preferencesParDefaut() };
+  }
+  // Remet d'aplomb des données lues (champs manquants, valeurs hors limites).
+  function normaliser(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.classes)) return null;
+    const classes = d.classes.filter((c) => c && typeof c === 'object').map((c) => {
+      const r = Object.assign(reglagesParDefaut(), c.reglages || {});
+      if (r.mode !== 'taille' && r.mode !== 'nombre') r.mode = 'taille';
+      if (!DOS_CARTES[r.dos]) r.dos = 'animaux';
+      r.taille = Math.max(2, parseInt(r.taille, 10) || 3);
+      r.nombre = Math.max(1, parseInt(r.nombre, 10) || 4);
+      r.suggestions = r.suggestions !== false;
+      r.equilibrer = r.equilibrer !== false;
+      r.delai = DELAIS.includes(parseInt(r.delai, 10)) ? parseInt(r.delai, 10) : 4;
+      r.roles = Array.isArray(r.roles) ? ROLES.map((x) => x.cle).filter((cle) => r.roles.includes(cle)) : [];
+      const eleves = (Array.isArray(c.eleves) ? c.eleves : [])
+        .filter((e) => e && typeof e.nom === 'string' && nettoyerNom(e.nom))
+        .map((e) => ({ id: typeof e.id === 'string' ? e.id : nouvelId('eleve'), nom: nettoyerNom(e.nom), selectionne: e.selectionne !== false, etiquettes: Array.isArray(e.etiquettes) ? e.etiquettes.filter((x) => typeof x === 'string') : [] }));
+      const idsEleves = new Set(eleves.map((e) => e.id));
+      const etiquettes = (Array.isArray(c.etiquettes) ? c.etiquettes : [])
+        .filter((x) => x && typeof x.nom === 'string' && nettoyerEtiquette(x.nom))
+        .slice(0, ETIQUETTES_MAX)
+        .map((x) => ({ id: typeof x.id === 'string' ? x.id : nouvelId('etiquette'), nom: nettoyerEtiquette(x.nom) }));
+      const idsEtiquettes = new Set(etiquettes.map((x) => x.id));
+      eleves.forEach((e) => { e.etiquettes = [...new Set(e.etiquettes.filter((x) => idsEtiquettes.has(x)))]; });
+      const regles = (Array.isArray(c.regles) ? c.regles : [])
+        .filter((g) => g && (g.type === 'separer' || g.type === 'ensemble') && idsEleves.has(g.a) && idsEleves.has(g.b) && g.a !== g.b)
+        .map((g) => ({ id: typeof g.id === 'string' ? g.id : nouvelId('regle'), type: g.type, a: g.a, b: g.b }));
+      const tirage = tirageValide(c.tirage, eleves) ? Object.assign({ regles: [] }, c.tirage) : null;
+      if (tirage && !Array.isArray(tirage.regles)) tirage.regles = [];
+      return {
+        id: typeof c.id === 'string' ? c.id : nouvelId('classe'),
+        nom: nettoyerNom(c.nom) || 'Classe',
+        eleves,
+        reglages: r,
+        compteurChefs: c.compteurChefs && typeof c.compteurChefs === 'object' ? c.compteurChefs : {},
+        compteurBinomes: c.compteurBinomes && typeof c.compteurBinomes === 'object' ? c.compteurBinomes : {},
+        regles,
+        etiquettes,
+        compteurRoles: c.compteurRoles && typeof c.compteurRoles === 'object' ? c.compteurRoles : {},
+        historiqueTirages: (Array.isArray(c.historiqueTirages) ? c.historiqueTirages : []).filter((x) => x && Array.isArray(x.equipes)).slice(0, HISTORIQUE_MAX),
+        nbTirages: parseInt(c.nbTirages, 10) || 0,
+        tirage,
+        dernierResultat: c.dernierResultat && Array.isArray(c.dernierResultat.equipes) ? c.dernierResultat : null
+      };
+    });
+    if (!classes.length) return null;
+    const active = classes.some((c) => c.id === d.classeActive) ? d.classeActive : classes[0].id;
+    return { version: VERSION_DONNEES, classeActive: active, classes, preferences: normaliserPreferences(d.preferences) };
+  }
+  function tirageValide(t, eleves) {
+    if (!t || typeof t !== 'object' || !Array.isArray(t.tailles) || !Array.isArray(t.equipes) || !Array.isArray(t.cartes) || !Array.isArray(t.participants)) return false;
+    const ids = new Set((eleves || []).map((e) => e && e.id));
+    return t.participants.every((id) => ids.has(id)) && t.equipes.length > 0;
+  }
+  function extraireAncienneListe(v) {
+    if (!v || typeof v !== 'object') return null;
+    const noms = (x) => Array.isArray(x)
+      ? x.map((e) => (typeof e === 'string' ? e : (e && (e.nom || e.name || e.prenom)))).filter((s) => typeof s === 'string' && nettoyerNom(s)).map(nettoyerNom)
+      : null;
+    const complet = noms(v.groupeInitial) || noms(v.listeInitiale) || noms(v.initialGroup) || noms(v.listeComplete) || noms(v.eleves) || noms(v.students) || noms(v.liste) || noms(v.names) || noms(v.noms);
+    const selection = noms(v.selection) || noms(v.selectionnes) || noms(v.selected) || noms(v.derniereSelection) || noms(v.lastSelection) || (Array.isArray(v) ? noms(v) : null);
+    const tous = [...new Set([...(complet || []), ...(selection || [])])];
+    if (tous.length < 1) return null;
+    const nom = typeof v.nom === 'string' ? v.nom : (typeof v.name === 'string' ? v.name : 'Classe récupérée');
+    const classe = nouvelleClasse(nom, tous);
+    if (selection && complet) {
+      const sel = new Set(selection);
+      classe.eleves.forEach((e) => { e.selectionne = sel.has(e.nom); });
+    }
+    return classe;
+  }
+  function nomEleve(classe, id) {
+    const e = classe.eleves.find((x) => x.id === id);
+    return e ? e.nom : '?';
+  }
+  // Renvoie les tailles des équipes (jamais plus d'un élève d'écart, au moins deux par équipe).
+  function calculerRepartition(nbEleves, reglages) {
+    const n = nbEleves;
+    if (n < 2) return { tailles: [], nbEquipes: 0, maxEquipes: 0, note: '', erreur: 'Cochez au moins deux élèves pour lancer la sélection.' };
+    const maxEquipes = Math.floor(n / 2);
+    let k;
+    let note = '';
+    if (reglages.mode === 'nombre') {
+      const demande = Math.max(1, parseInt(reglages.nombre, 10) || 1);
+      k = Math.min(demande, maxEquipes);
+      if (k !== demande) note = 'Au maximum ' + pluriel(maxEquipes, 'équipe') + ' pour ' + n + ' élèves (au moins deux élèves par équipe).';
+    } else {
+      const taille = Math.max(2, parseInt(reglages.taille, 10) || 2);
+      k = Math.ceil(n / Math.min(taille, n));
+      if (k > maxEquipes) {
+        k = maxEquipes;
+        note = 'Ajusté pour garder au moins deux élèves par équipe.';
+      }
+    }
+    k = Math.max(1, k);
+    const base = Math.floor(n / k);
+    const reste = n % k;
+    const tailles = Array.from({ length: k }, (_, i) => base + (i < reste ? 1 : 0));
+    return { tailles, nbEquipes: k, maxEquipes, note, erreur: '' };
+  }
+  function clePaire(a, b) {
+    return a < b ? a + '|' + b : b + '|' + a;
+  }
+  function nbBinome(classe, a, b) {
+    return classe.compteurBinomes[clePaire(a, b)] || 0;
+  }
+  function ajusterCompteur(objet, cle, signe) {
+    const v = (objet[cle] || 0) + signe;
+    if (v > 0) objet[cle] = v; else delete objet[cle];
+  }
+  // Ajoute (signe = 1) ou retire (signe = -1) un résultat des compteurs de chefs, binômes et rôles.
+  function appliquerResultat(classe, res, signe) {
+    if (!classe.compteurRoles) classe.compteurRoles = {};
+    for (const e of res.equipes) {
+      if (!e.chefId) continue;
+      const ids = [e.chefId].concat(e.membresIds || []);
+      ajusterCompteur(classe.compteurChefs, e.chefId, signe);
+      for (let i = 0; i < ids.length; i++) {
+        for (let j = i + 1; j < ids.length; j++) ajusterCompteur(classe.compteurBinomes, clePaire(ids[i], ids[j]), signe);
+      }
+      for (const [id, role] of Object.entries(e.roles || {})) {
+        if (!classe.compteurRoles[role]) classe.compteurRoles[role] = {};
+        ajusterCompteur(classe.compteurRoles[role], id, signe);
+      }
+    }
+  }
+  function enregistrerResultat(classe, res) {
+    classe.dernierResultat = res;
+    classe.historiqueTirages = [res].concat((classe.historiqueTirages || []).filter((x) => x.id !== res.id)).slice(0, HISTORIQUE_MAX);
+  }
+  // Rôles tournants : chaque rôle va au membre (hors chef) qui l'a tenu le moins souvent ; égalités au hasard.
+  function attribuerRoles(classe, membresIds) {
+    const roles = {};
+    let libres = membresIds.slice();
+    for (const cle of classe.reglages.roles || []) {
+      if (!libres.length) break;
+      const compte = (id) => (((classe.compteurRoles || {})[cle] || {})[id] || 0);
+      const min = Math.min(...libres.map(compte));
+      const candidats = libres.filter((id) => compte(id) === min);
+      const choisi = candidats[entierAleatoire(candidats.length)];
+      roles[choisi] = cle;
+      libres = libres.filter((id) => id !== choisi);
+    }
+    return roles;
+  }
+  function libelleRole(cle) {
+    const role = ROLES.find((x) => x.cle === cle);
+    return role ? role.libelle : '';
+  }
+  // Rôle du j-ième membre (hors chef) d'une équipe de résultat.
+  function roleDe(e, j) {
+    return e.roles && e.membresIds ? libelleRole(e.roles[e.membresIds[j]]) : '';
+  }
+  // Cartes qui créeraient le moins de binômes déjà fréquents avec l'équipe en cours.
+  // Simple préférence : rien n'est bloqué. Aucun repère si toutes les cartes se valent.
+  function cartesSuggerees(classe) {
+    const t = classe.tirage;
+    const resultat = new Set();
+    if (!t || !classe.reglages.suggestions || t.phase !== 'choix') return resultat;
+    const membres = t.equipes[t.courante].membres;
+    const possibles = t.cartes.map((c, i) => i).filter((i) => !t.cartes[i].retournee && eleveAcceptable(t, t.courante, t.cartes[i].eleve));
+    const retenus = new Set(possibles.length ? meilleursCandidats(t, t.courante, possibles.map((i) => t.cartes[i].eleve)) : []);
+    const scores = t.cartes.map((c, i) => (!possibles.includes(i) || !retenus.has(c.eleve) ? null : membres.reduce((s, m) => s + nbBinome(classe, m, c.eleve), 0)));
+    const valides = scores.filter((s) => s !== null);
+    if (valides.length < 2) return resultat;
+    const min = Math.min(...valides);
+    const max = Math.max(...valides);
+    if (min === max) return resultat;
+    scores.forEach((s, i) => { if (s === min) resultat.add(i); });
+    return resultat;
+  }
+  function reglesActives(classe, participants) {
+    const ids = new Set(participants);
+    return (classe.regles || []).filter((g) => ids.has(g.a) && ids.has(g.b));
+  }
+  // Réunit les élèves « toujours ensemble » en blocs et liste les blocs à séparer.
+  function analyserRegles(participants, regles) {
+    const parent = new Map(participants.map((id) => [id, id]));
+    const racine = (x) => {
+      while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); }
+      return x;
+    };
+    for (const g of regles) {
+      if (g.type !== 'ensemble' || !parent.has(g.a) || !parent.has(g.b)) continue;
+      const a = racine(g.a);
+      const b = racine(g.b);
+      if (a !== b) parent.set(a, b);
+    }
+    const blocs = new Map();
+    for (const id of participants) {
+      const r = racine(id);
+      if (!blocs.has(r)) blocs.set(r, []);
+      blocs.get(r).push(id);
+    }
+    const blocDe = new Map();
+    for (const [r, membres] of blocs) for (const m of membres) blocDe.set(m, r);
+    const separations = [];
+    let conflit = null;
+    for (const g of regles) {
+      if (g.type !== 'separer' || !blocDe.has(g.a) || !blocDe.has(g.b)) continue;
+      const a = blocDe.get(g.a);
+      const b = blocDe.get(g.b);
+      if (a === b) conflit = g; else separations.push([a, b]);
+    }
+    return { blocs, blocDe, separations, conflit };
+  }
+  // Vrai s'il existe au moins une façon de compléter toutes les équipes en respectant les règles.
+  // composition[i] : élèves déjà placés dans l'équipe i (vide pour les équipes à venir).
+  // `etiquettes` (facultatif) : { cibles, de } ; ajoute les maximums et minimums d'étiquettes par équipe.
+  // `siIncertain` : réponse quand la recherche est trop longue (vrai par défaut : on ne bloque pas le tirage).
+  function completionPossible(analyse, tailles, composition, etiquettes, siIncertain) {
+    const { blocs, blocDe, separations, conflit } = analyse;
+    if (conflit) return false;
+    const incertain = siIncertain !== false;
+    const k = tailles.length;
+    const capacite = tailles.slice();
+    const blocsEquipe = Array.from({ length: k }, () => new Set());
+    const equipeDuBloc = new Map();
+    const cibles = etiquettes ? [...etiquettes.cibles.entries()] : [];
+    const etiquettesBloc = new Map();
+    if (cibles.length) {
+      for (const [b, membres] of blocs) etiquettesBloc.set(b, cibles.map(([e]) => membres.filter((id) => etiquettes.de(id).includes(e)).length));
+    }
+    const compteEquipe = Array.from({ length: k }, () => cibles.map(() => 0));
+    const tient = (b, i) => cibles.every(([, cible], n) => compteEquipe[i][n] + etiquettesBloc.get(b)[n] <= cible[i].max);
+    const ajouter = (b, i, signe) => { if (cibles.length) etiquettesBloc.get(b).forEach((x, n) => { compteEquipe[i][n] += signe * x; }); };
+    for (let i = 0; i < k; i++) {
+      for (const id of (composition[i] || [])) {
+        const b = blocDe.get(id);
+        if (b === undefined) continue;
+        if (equipeDuBloc.has(b)) { if (equipeDuBloc.get(b) !== i) return false; continue; }
+        if (cibles.length && !tient(b, i)) return false;
+        equipeDuBloc.set(b, i);
+        blocsEquipe[i].add(b);
+        capacite[i] -= blocs.get(b).length;
+        ajouter(b, i, 1);
+      }
+    }
+    if (capacite.some((c) => c < 0)) return false;
+    const voisins = new Map();
+    for (const [a, b] of separations) {
+      if (equipeDuBloc.has(a) && equipeDuBloc.get(a) === equipeDuBloc.get(b)) return false;
+      if (!voisins.has(a)) voisins.set(a, new Set());
+      if (!voisins.has(b)) voisins.set(b, new Set());
+      voisins.get(a).add(b);
+      voisins.get(b).add(a);
+    }
+    const degre = (b) => (voisins.get(b) ? voisins.get(b).size : 0);
+    const nbEtiquettes = (b) => (cibles.length ? etiquettesBloc.get(b).reduce((x, y) => x + y, 0) : 0);
+    const aPlacer = [...blocs.keys()].filter((b) => !equipeDuBloc.has(b))
+      .sort((x, y) => (blocs.get(y).length - blocs.get(x).length) || (nbEtiquettes(y) - nbEtiquettes(x)) || (degre(y) - degre(x)));
+    const minimumsAtteints = () => cibles.every(([, cible], n) => compteEquipe.every((c, i) => c[n] >= cible[i].min));
+    let essais = 0;
+    const placer = (n) => {
+      if (n === aPlacer.length) return minimumsAtteints();
+      if (++essais > 20000) return incertain;
+      const b = aPlacer[n];
+      const taille = blocs.get(b).length;
+      const v = voisins.get(b);
+      const videsVues = new Set();
+      for (let i = 0; i < k; i++) {
+        if (capacite[i] < taille) continue;
+        if (v && [...blocsEquipe[i]].some((x) => v.has(x))) continue;
+        if (cibles.length && !tient(b, i)) continue;
+        if (blocsEquipe[i].size === 0) {
+          // Deux équipes vides de même capacité sont interchangeables.
+          if (videsVues.has(capacite[i])) continue;
+          videsVues.add(capacite[i]);
+        }
+        capacite[i] -= taille;
+        blocsEquipe[i].add(b);
+        ajouter(b, i, 1);
+        if (placer(n + 1)) return true;
+        capacite[i] += taille;
+        blocsEquipe[i].delete(b);
+        ajouter(b, i, -1);
+      }
+      return false;
+    };
+    return placer(0);
+  }
+
+  const cacheAnalyse = new WeakMap();
+  const cacheAnalyseSimple = new WeakMap();
+
+  // Analyse des règles du tirage ; sans règle, chaque élève forme son propre bloc.
+  function analyseComplete(t) {
+    const analyse = analyseTirage(t);
+    if (analyse) return analyse;
+    if (!cacheAnalyseSimple.has(t)) cacheAnalyseSimple.set(t, analyserRegles(t.participants, []));
+    return cacheAnalyseSimple.get(t);
+  }
+
+  function contraintesEtiquettes(t) {
+    if (!t.equilibrer || !t.etiquettesEleves) return null;
+    const cibles = ciblesEtiquettes(t);
+    if (!cibles.size) return null;
+    return { cibles, de: (id) => t.etiquettesEleves[id] || [] };
+  }
+
+  // Vrai si, avec cet élève dans l'équipe, une répartition respectant à la fois
+  // les règles de groupe et les étiquettes existe encore pour tout le tirage.
+  function eleveIdeal(t, indexEquipe, id) {
+    const etiquettes = contraintesEtiquettes(t);
+    if (!etiquettes) return true;
+    const composition = t.tailles.map((_, i) => (t.equipes[i] ? t.equipes[i].membres.slice() : []));
+    composition[indexEquipe].push(id);
+    return completionPossible(analyseComplete(t), t.tailles, composition, etiquettes, false);
+  }
+
+  // Élèves à privilégier parmi des candidats compatibles avec les règles : ceux qui gardent une
+  // répartition parfaite possible ; à défaut, ceux qui s'en éloignent le moins.
+  function meilleursCandidats(t, indexEquipe, ids) {
+    const ideaux = ids.filter((id) => eleveIdeal(t, indexEquipe, id));
+    if (ideaux.length) return ideaux;
+    const penalites = ids.map((id) => penaliteEtiquettes(t, indexEquipe, id));
+    const meilleure = Math.min(...penalites);
+    return ids.filter((id, n) => penalites[n] === meilleure);
+  }
+  function analyseTirage(t) {
+    if (!t.regles || !t.regles.length) return null;
+    if (!cacheAnalyse.has(t)) cacheAnalyse.set(t, analyserRegles(t.participants, t.regles));
+    return cacheAnalyse.get(t);
+  }
+  // L'élève peut-il rejoindre l'équipe indiquée sans rendre la suite du tirage impossible ?
+  function eleveAcceptable(t, indexEquipe, id) {
+    const analyse = analyseTirage(t);
+    if (!analyse) return true;
+    const composition = t.tailles.map((_, i) => (t.equipes[i] ? t.equipes[i].membres.slice() : []));
+    composition[indexEquipe].push(id);
+    return completionPossible(analyse, t.tailles, composition);
+  }
+  // Message expliquant pourquoi les règles empêchent la répartition, ou chaîne vide.
+  function messageRegles(classe, participants, tailles) {
+    const regles = reglesActives(classe, participants);
+    if (!regles.length || !tailles.length) return '';
+    const analyse = analyserRegles(participants, regles);
+    if (analyse.conflit) {
+      return 'Les règles se contredisent : ' + nomEleve(classe, analyse.conflit.a) + ' et ' + nomEleve(classe, analyse.conflit.b) + ' devraient être à la fois ensemble et séparés.';
+    }
+    const plusGrandGroupe = Math.max(...[...analyse.blocs.values()].map((b) => b.length));
+    const plusGrandeEquipe = Math.max(...tailles);
+    if (plusGrandGroupe > plusGrandeEquipe) {
+      return 'Un groupe « toujours ensemble » compte ' + plusGrandGroupe + ' élèves, plus que la plus grande équipe (' + plusGrandeEquipe + '). Agrandissez les équipes ou retirez une règle.';
+    }
+    if (!completionPossible(analyse, tailles, [])) {
+      return 'Les règles de groupe ne permettent pas cette répartition. Changez la taille des équipes ou retirez une règle.';
+    }
+    return '';
+  }
+  // Règles de la classe que la composition indiquée ne respecte pas.
+  function reglesNonRespectees(classe, equipesIds) {
+    const equipeDe = new Map();
+    equipesIds.forEach((ids, i) => ids.forEach((id) => equipeDe.set(id, i)));
+    return (classe.regles || []).filter((g) => equipeDe.has(g.a) && equipeDe.has(g.b) &&
+      ((g.type === 'separer') === (equipeDe.get(g.a) === equipeDe.get(g.b))));
+  }
+  function chefPossible(t, id) {
+    const equipe = t.equipes[t.courante];
+    const membres = equipe.membres;
+    equipe.membres = [];
+    const ok = eleveAcceptable(t, t.courante, id);
+    equipe.membres = membres;
+    return ok;
+  }
+  // Place un élève arrivé en retard dans l'équipe la plus petite (de préférence une équipe encore ouverte).
+  function placerRetardataire(classe, id) {
+    const t = classe.tirage;
+    const passee = (i) => i < t.courante || (i === t.courante && t.phase === 'complete');
+    const reglesAvant = t.regles;
+    const etiquettesRetard = ((classe.eleves.find((e) => e.id === id) || {}).etiquettes || []).slice();
+    if (etiquettesRetard.length) {
+      if (!t.etiquettesEleves) t.etiquettesEleves = {};
+      t.etiquettesEleves[id] = etiquettesRetard;
+    }
+    t.participants.push(id);
+    t.regles = reglesActives(classe, t.participants).map((g) => Object.assign({}, g));
+    cacheAnalyse.delete(t);
+    cacheAnalyseSimple.delete(t);
+    const ordre = t.tailles.map((_, i) => i)
+      .sort((a, b) => (t.tailles[a] - t.tailles[b]) || ((passee(a) ? 1 : 0) - (passee(b) ? 1 : 0)) || (a - b));
+    for (const i of ordre) {
+      t.tailles[i] += 1;
+      if (passee(i)) t.equipes[i].membres.push(id);
+      const analyse = analyseTirage(t);
+      const composition = t.tailles.map((_, k) => (t.equipes[k] ? t.equipes[k].membres.slice() : []));
+      if (!analyse || completionPossible(analyse, t.tailles, composition)) {
+        if (!passee(i)) {
+          // Nouvelle carte, puis mélange des cartes encore cachées : sa place ne la trahit pas.
+          t.cartes.push({ eleve: id, retournee: false });
+          const cachees = t.cartes.map((c, k) => k).filter((k) => !t.cartes[k].retournee);
+          const melange = melanger(cachees.map((k) => t.cartes[k].eleve));
+          cachees.forEach((k, n) => { t.cartes[k].eleve = melange[n]; });
+          t.cartesVersion = (t.cartesVersion || 0) + 1;
+        }
+        return { equipe: i, direct: passee(i) };
+      }
+      if (passee(i)) t.equipes[i].membres.pop();
+      t.tailles[i] -= 1;
+    }
+    t.participants.pop();
+    t.regles = reglesAvant;
+    cacheAnalyse.delete(t);
+    cacheAnalyseSimple.delete(t);
+    return null;
+  }
+  function texteEquipes(res) {
+    const lignes = ['Les équipes · ' + res.classe, formaterDate(res.date), ''];
+    res.equipes.forEach((e, i) => {
+      lignes.push('Équipe ' + (i + 1) + ' · ' + e.nom);
+      lignes.push('  Chef : ' + e.chef);
+      e.membres.forEach((m, j) => { const role = roleDe(e, j); lignes.push('  ' + m + (role ? ' (' + role + ')' : '')); });
+      lignes.push('');
+    });
+    return lignes.join('\n').trim();
+  }
+  function lireSauvegarde(texte) {
+    try {
+      const valeur = JSON.parse(String(texte).trim());
+      return normaliser(valeur && valeur.donnees ? valeur.donnees : valeur);
+    } catch (e) {
+      return null;
+    }
+  }
+  function elevesLibres(t) {
+    const affectes = new Set(t.equipes.flatMap((e) => e.membres));
+    return t.participants.filter((id) => !affectes.has(id));
+  }
+  // Priorité aux élèves qui ont été chefs le moins souvent ; égalités départagées au hasard.
+  // Les règles de groupe écartent un chef qui rendrait la suite impossible.
+  function choisirChef(classe, t, libres) {
+    const compte = (id) => classe.compteurChefs[id] || 0;
+    const possibles = libres.filter((id) => eleveAcceptable(t, t.equipes.length, id));
+    const pool = possibles.length ? possibles : libres;
+    const min = Math.min(...pool.map(compte));
+    const candidats = pool.filter((id) => compte(id) === min);
+    // À égalité de rotation, on préfère le chef qui répartit le mieux les étiquettes.
+    const retenus = meilleursCandidats(t, t.equipes.length, candidats);
+    return retenus[entierAleatoire(retenus.length)];
+  }
+  function designerChef(classe) {
+    const t = classe.tirage;
+    const libres = elevesLibres(t);
+    const chef = choisirChef(classe, t, libres);
+    t.equipes.push({ chef, membres: [chef] });
+    t.courante = t.equipes.length - 1;
+    t.cartes = melanger(libres.filter((id) => id !== chef)).map((id) => ({ eleve: id, retournee: false }));
+    t.choix = [];
+    t.phase = t.equipes[t.courante].membres.length >= t.tailles[t.courante] ? 'complete' : 'choix';
+  }
+
+  /* ---------- Étiquettes : répartir des profils entre les équipes ---------- */
+  function nettoyerEtiquette(nom) {
+    return String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  }
+
+  // Pour chaque étiquette, nombre minimal et maximal d'élèves par équipe, proportionnels à la taille des équipes.
+  function ciblesEtiquettes(t) {
+    const total = t.tailles.reduce((a, b) => a + b, 0);
+    const parEtiquette = new Map();
+    for (const id of t.participants) {
+      for (const e of (t.etiquettesEleves || {})[id] || []) parEtiquette.set(e, (parEtiquette.get(e) || 0) + 1);
+    }
+    const cibles = new Map();
+    for (const [e, nombre] of parEtiquette) {
+      cibles.set(e, t.tailles.map((taille) => {
+        const ideal = nombre * taille / total;
+        return { min: Math.floor(ideal + 1e-9), max: Math.ceil(ideal - 1e-9) };
+      }));
+    }
+    return cibles;
+  }
+
+  // Pénalité si l'élève rejoint l'équipe indiquée : dépassement du maximum d'une étiquette,
+  // minimum devenu inatteignable, ou suite du tirage qui ne pourrait plus bien répartir. 0 = parfait.
+  function penaliteEtiquettes(t, indexEquipe, id) {
+    if (!t.equilibrer || !t.etiquettesEleves) return 0;
+    const cibles = ciblesEtiquettes(t);
+    if (!cibles.size) return 0;
+    const etiquettesDe = (x) => t.etiquettesEleves[x] || [];
+    const membres = t.tailles.map((_, i) => (t.equipes[i] ? t.equipes[i].membres.slice() : []));
+    if (!membres[indexEquipe].includes(id)) membres[indexEquipe].push(id);
+    // Les partenaires « toujours ensemble » rejoindront forcément l'équipe : on les compte déjà.
+    const analyse = analyseTirage(t);
+    if (analyse) {
+      for (const m of membres) {
+        for (const x of m.slice()) {
+          for (const partenaire of analyse.blocs.get(analyse.blocDe.get(x)) || []) {
+            if (!m.includes(partenaire)) m.push(partenaire);
+          }
+        }
+      }
+    }
+    const places = new Set(membres.flat());
+    const libres = (i) => t.tailles[i] - membres[i].length;
+    let penalite = 0;
+    let besoinsEquipe = 0;
+    for (const [e, cible] of cibles) {
+      const compte = membres.map((m) => m.filter((x) => etiquettesDe(x).includes(e)).length);
+      besoinsEquipe += Math.max(0, cible[indexEquipe].min - compte[indexEquipe]);
+      const restant = t.participants.filter((x) => !places.has(x) && etiquettesDe(x).includes(e)).length;
+      penalite += 10 * Math.max(0, compte[indexEquipe] - cible[indexEquipe].max);
+      penalite += 10 * Math.max(0, cible[indexEquipe].min - compte[indexEquipe] - Math.min(libres(indexEquipe), restant));
+      let capacite = 0;
+      let besoin = 0;
+      for (let i = indexEquipe; i < t.tailles.length; i++) {
+        capacite += Math.max(0, Math.min(cible[i].max - compte[i], libres(i)));
+        besoin += Math.max(0, cible[i].min - compte[i]);
+      }
+      penalite += 3 * Math.max(0, restant - capacite) + 3 * Math.max(0, besoin - restant);
+    }
+    // Toutes étiquettes confondues : l'équipe doit garder assez de places pour ses minimums.
+    penalite += 10 * Math.max(0, besoinsEquipe - libres(indexEquipe));
+    return penalite;
+  }
+
+  /* ---------- Déroulement du tirage (sans affichage) ---------- */
+
+  // Crée le tirage de la classe à partir des élèves cochés. Renvoie { erreur } ou { tirage }.
+  function creerTirage(classe) {
+    const participants = classe.eleves.filter((e) => e.selectionne).map((e) => e.id);
+    const rep = calculerRepartition(participants.length, classe.reglages);
+    if (rep.erreur) return { erreur: rep.erreur };
+    const blocage = messageRegles(classe, participants, rep.tailles);
+    if (blocage) return { erreur: blocage };
+    const dos = DOS_CARTES[classe.reglages.dos] ? classe.reglages.dos : 'animaux';
+    classe.tirage = {
+      id: nouvelId('tirage'),
+      debut: new Date().toISOString(),
+      dos,
+      tailles: rep.tailles,
+      nomsEquipes: melanger(DOS_CARTES[dos].equipes).slice(0, rep.nbEquipes).map((n, i) => n || 'Équipe ' + (i + 1)),
+      participants,
+      regles: reglesActives(classe, participants).map((g) => Object.assign({}, g)),
+      equilibrer: classe.reglages.equilibrer !== false,
+      etiquettesEleves: Object.fromEntries(participants
+        .map((id) => [id, ((classe.eleves.find((e) => e.id === id) || {}).etiquettes || []).slice()])
+        .filter(([, liste]) => liste.length)),
+      equipes: [],
+      courante: -1,
+      cartes: [],
+      choix: [],
+      phase: 'choix'
+    };
+    designerChef(classe);
+    return { tirage: classe.tirage };
+  }
+
+  // Retourne une carte et ajoute l'élève à l'équipe en cours. Renvoie l'élève révélé, ou null.
+  // Règles de groupe : si l'élève caché ne peut pas rejoindre cette équipe, la carte en révèle
+  // discrètement un autre, compatible, en échangeant avec une carte encore cachée.
+  function revelerCarte(t, index) {
+    if (!t || t.phase !== 'choix') return null;
+    const carte = t.cartes[index];
+    if (!carte || carte.retournee) return null;
+    // Étiquettes : parmi les élèves compatibles, on garde ceux qui répartissent le mieux les étiquettes.
+    const possibles = t.cartes.map((c, j) => j).filter((j) => !t.cartes[j].retournee && eleveAcceptable(t, t.courante, t.cartes[j].eleve));
+    if (possibles.length) {
+      const retenus = new Set(meilleursCandidats(t, t.courante, possibles.map((j) => t.cartes[j].eleve)));
+      if (!retenus.has(carte.eleve)) {
+        const choix = possibles.filter((j) => j !== index && retenus.has(t.cartes[j].eleve));
+        if (choix.length) {
+          const j = choix[entierAleatoire(choix.length)];
+          [carte.eleve, t.cartes[j].eleve] = [t.cartes[j].eleve, carte.eleve];
+        }
+      }
+    }
+    carte.retournee = true;
+    const equipe = t.equipes[t.courante];
+    equipe.membres.push(carte.eleve);
+    t.choix.push(index);
+    if (equipe.membres.length >= t.tailles[t.courante]) t.phase = 'complete';
+    return carte.eleve;
+  }
+
+  // Rétablit la situation qui précédait la dernière carte révélée (compteurs inchangés).
+  // Renvoie { index, eleve } ou null s'il n'y a rien à annuler.
+  function annulerChoix(t) {
+    if (!t || !t.choix.length) return null;
+    const index = t.choix.pop();
+    const carte = t.cartes[index];
+    carte.retournee = false;
+    const equipe = t.equipes[t.courante];
+    const pos = equipe.membres.lastIndexOf(carte.eleve);
+    if (pos > 0) equipe.membres.splice(pos, 1);
+    t.phase = 'choix';
+    return { index, eleve: carte.eleve };
+  }
+
+  // Après une équipe complète : 'chef' (chef suivant désigné), 'fin' (dernière équipe) ou null.
+  function equipeSuivante(classe) {
+    const t = classe.tirage;
+    if (!t || t.phase !== 'complete') return null;
+    if (t.equipes.length < t.tailles.length) {
+      designerChef(classe);
+      return 'chef';
+    }
+    return 'fin';
+  }
+
+  // Chef choisi à la main, avant toute carte retournée : les cartes sont refaites.
+  function remplacerChef(t, id) {
+    t.equipes[t.courante] = { chef: id, membres: [id] };
+    t.cartes = melanger(elevesLibres(t)).map((eleve) => ({ eleve, retournee: false }));
+    t.choix = [];
+    t.cartesVersion = (t.cartesVersion || 0) + 1;
+  }
+
+  // Termine le tirage : résultat avec rôles, compteurs et historique. Renvoie le résultat.
+  function cloturerTirage(classe) {
+    const t = classe.tirage;
+    const res = {
+      id: nouvelId('resultat'),
+      date: new Date().toISOString(),
+      classe: classe.nom,
+      equipes: t.equipes.map((e, i) => {
+        const membresIds = e.membres.filter((id) => id !== e.chef);
+        return {
+          nom: t.nomsEquipes[i] || 'Équipe ' + (i + 1),
+          chef: nomEleve(classe, e.chef),
+          chefId: e.chef,
+          membres: membresIds.map((id) => nomEleve(classe, id)),
+          membresIds,
+          roles: attribuerRoles(classe, membresIds)
+        };
+      })
+    };
+    appliquerResultat(classe, res, 1);
+    classe.nbTirages = (classe.nbTirages || 0) + 1;
+    enregistrerResultat(classe, res);
+    classe.tirage = null;
+    return res;
+  }
+
+  // Corrige le dernier résultat : places[i] = élèves de l'équipe i ({ id, nom }), le premier étant le chef.
+  // Les rôles restent attachés à leur place. Les compteurs retirent l'ancienne composition et ajoutent la nouvelle.
+  function corrigerResultat(classe, places) {
+    const ancien = classe.dernierResultat;
+    const nouveau = Object.assign({}, ancien, {
+      corrige: true,
+      equipes: ancien.equipes.map((e, i) => {
+        const membres = places[i].slice(1);
+        const roles = {};
+        membres.forEach((personne, j) => {
+          const role = e.roles ? e.roles[e.membresIds[j]] : null;
+          if (role) roles[personne.id] = role;
+        });
+        return Object.assign({}, e, {
+          chef: places[i][0].nom,
+          chefId: places[i][0].id,
+          membres: membres.map((x) => x.nom),
+          membresIds: membres.map((x) => x.id),
+          roles
+        });
+      })
+    });
+    appliquerResultat(classe, ancien, -1);
+    appliquerResultat(classe, nouveau, 1);
+    enregistrerResultat(classe, nouveau);
+    return nouveau;
+  }
+
+  racine.ChefsLogique = Object.freeze({
+    VERSION_DONNEES,
+    ETIQUETTES_MAX,
+    nettoyerEtiquette,
+    ciblesEtiquettes,
+    penaliteEtiquettes,
+    eleveIdeal,
+    ROLES,
+    DELAIS,
+    HISTORIQUE_MAX,
+    DOS_CARTES,
+    NOMS_DEMO,
+    entierAleatoire,
+    melanger,
+    nouvelId,
+    pluriel,
+    nettoyerNom,
+    comparerNoms,
+    formaterDate,
+    preferencesParDefaut,
+    normaliserPreferences,
+    reglagesParDefaut,
+    nouvelleClasse,
+    donneesInitiales,
+    normaliser,
+    tirageValide,
+    extraireAncienneListe,
+    nomEleve,
+    calculerRepartition,
+    clePaire,
+    nbBinome,
+    ajusterCompteur,
+    appliquerResultat,
+    enregistrerResultat,
+    attribuerRoles,
+    libelleRole,
+    roleDe,
+    cartesSuggerees,
+    reglesActives,
+    analyserRegles,
+    completionPossible,
+    cacheAnalyse,
+    analyseTirage,
+    eleveAcceptable,
+    messageRegles,
+    reglesNonRespectees,
+    chefPossible,
+    placerRetardataire,
+    texteEquipes,
+    lireSauvegarde,
+    elevesLibres,
+    choisirChef,
+    designerChef,
+    creerTirage,
+    revelerCarte,
+    annulerChoix,
+    equipeSuivante,
+    remplacerChef,
+    cloturerTirage,
+    corrigerResultat
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const {
+    VERSION_DONNEES,
+    ETIQUETTES_MAX,
+    nettoyerEtiquette,
+    ciblesEtiquettes,
+    penaliteEtiquettes,
+    eleveIdeal,
+    ROLES,
+    DELAIS,
+    HISTORIQUE_MAX,
+    DOS_CARTES,
+    NOMS_DEMO,
+    entierAleatoire,
+    melanger,
+    nouvelId,
+    pluriel,
+    nettoyerNom,
+    comparerNoms,
+    formaterDate,
+    preferencesParDefaut,
+    normaliserPreferences,
+    reglagesParDefaut,
+    nouvelleClasse,
+    donneesInitiales,
+    normaliser,
+    tirageValide,
+    extraireAncienneListe,
+    nomEleve,
+    calculerRepartition,
+    clePaire,
+    nbBinome,
+    ajusterCompteur,
+    appliquerResultat,
+    enregistrerResultat,
+    attribuerRoles,
+    libelleRole,
+    roleDe,
+    cartesSuggerees,
+    reglesActives,
+    analyserRegles,
+    completionPossible,
+    cacheAnalyse,
+    analyseTirage,
+    eleveAcceptable,
+    messageRegles,
+    reglesNonRespectees,
+    chefPossible,
+    placerRetardataire,
+    texteEquipes,
+    lireSauvegarde,
+    elevesLibres,
+    choisirChef,
+    designerChef,
+    creerTirage,
+    revelerCarte,
+    annulerChoix,
+    equipeSuivante,
+    remplacerChef,
+    cloturerTirage,
+    corrigerResultat
+  } = window.ChefsLogique;
+
+  /* =====================================================================
+     Constantes
+     ===================================================================== */
+  const CLE_STOCKAGE = 'chefsEquipe.donnees.v1';
+  // false dans la version publiée en Artifact, où l'impression et les téléchargements sont bloqués.
+  const VERSION_LOCALE = true;
+  const NB_ILLUSTRATIONS = 6;          // illustrations par dos de cartes
+  const COULEURS_EQUIPES = ['#c2410c', '#0f766e', '#6d28d9', '#a16207', '#1d4ed8', '#be185d', '#15803d', '#475569', '#0e7490', '#9d174d', '#4d7c0f', '#7c2d12'];
+
+  /* =====================================================================
+     État en mémoire
+     ===================================================================== */
+  const etat = {
+    donnees: null,
+    vue: 'preparation',            // preparation | tirage | resultat
+    stockageOk: true,
+    messageMigration: '',
+    messagePreparation: null,      // { type: 'erreur' | 'info', texte }
+    equipesVisibles: false,
+    annonceChef: null,             // { phase: 'roulette' | 'revele', nom }
+    transition: null,              // { reste: secondes | null (au toucher) }
+    correction: null,              // { equipes: [[{ id, nom }]], selection }
+    minuteurTransition: null,
+    minuteurRoulette: null,
+    minuteurToast: null,
+    brouillonRegle: { a: '', type: 'separer', b: '' },
+    messageRegles: null,
+    menuOuvert: false,
+    messageEtiquettes: null,
+    installation: null            // proposition d'installation du navigateur (Chrome, Edge, Android)
+  };
+
+  /* =====================================================================
+     Outils
+     ===================================================================== */
+  function h(tag, attrs, ...enfants) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'style') el.style.cssText = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'dataset') Object.assign(el.dataset, v);
+        else if (v === true) el.setAttribute(k, '');
+        else el.setAttribute(k, v);
+      }
+    }
+    for (const e of enfants.flat(Infinity)) {
+      if (e === null || e === undefined || e === false) continue;
+      el.append(e instanceof Node ? e : String(e));
+    }
+    return el;
+  }
+
+  function icone(id, classe) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(ns, 'svg');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    if (classe) s.setAttribute('class', classe);
+    const u = document.createElementNS(ns, 'use');
+    u.setAttribute('href', '#' + id);
+    s.append(u);
+    return s;
+  }
+
+
+
+
+
+
+
+
+  function couleurEquipe(index) {
+    return COULEURS_EQUIPES[index % COULEURS_EQUIPES.length];
+  }
+
+  function annoncer(texte) {
+    const zone = document.getElementById('annonce');
+    zone.textContent = '';
+    window.setTimeout(() => { zone.textContent = texte; }, 30);
+  }
+
+  function animationsReduites() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* =====================================================================
+     Stockage local et migration
+     ===================================================================== */
+  function lireStockage(cle) {
+    try { return window.localStorage.getItem(cle); } catch (e) { etat.stockageOk = false; return null; }
+  }
+
+  function sauver() {
+    try {
+      window.localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat.donnees));
+      etat.stockageOk = true;
+    } catch (e) {
+      etat.stockageOk = false;
+    }
+  }
+
+
+
+  // Préférences communes à toutes les classes de ce navigateur.
+  function preferences() {
+    if (!etat.donnees.preferences) etat.donnees.preferences = preferencesParDefaut();
+    return etat.donnees.preferences;
+  }
+
+  function changerPreference(cle, valeur) {
+    preferences()[cle] = valeur;
+    if (cle === 'theme') appliquerTheme();
+    sauver();
+    rendre();
+    if (cle === 'son' && valeur) { Son.preparer(); Son.jouer('carte'); }
+  }
+
+  // Dans la version Artifact, le thème suit celui de Claude.
+  function appliquerTheme() {
+    if (!VERSION_LOCALE) return;
+    const theme = preferences().theme;
+    if (theme === 'clair') document.documentElement.dataset.theme = 'light';
+    else if (theme === 'sombre') document.documentElement.dataset.theme = 'dark';
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  /* =====================================================================
+     Sons (synthétisés, aucun fichier ; seulement après une action de l'utilisateur)
+     ===================================================================== */
+  const Son = (() => {
+    let contexte = null;
+    function obtenir() {
+      if (!contexte) {
+        const Classe = window.AudioContext || window.webkitAudioContext;
+        if (!Classe) return null;
+        try { contexte = new Classe(); } catch (e) { return null; }
+      }
+      if (contexte.state === 'suspended') contexte.resume().catch(() => {});
+      return contexte;
+    }
+    function note(freq, debut, duree, type, volume, freqFin) {
+      const c = obtenir();
+      if (!c) return;
+      const t0 = c.currentTime + debut;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (freqFin) osc.frequency.exponentialRampToValueAtTime(freqFin, t0 + duree);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+      osc.connect(gain).connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + duree + 0.03);
+    }
+    const effets = {
+      carte: () => note(520, 0, 0.14, 'triangle', 0.13, 900),
+      tic: () => note(1500, 0, 0.03, 'square', 0.025),
+      chef: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, i * 0.09, 0.38, 'triangle', 0.13)),
+      complete: () => { note(783.99, 0, 0.3, 'sine', 0.14); note(1174.66, 0.13, 0.45, 'sine', 0.12); },
+      fin: () => [523.25, 659.25, 783.99, 659.25, 1046.5].forEach((f, i) => note(f, i * 0.12, i === 4 ? 0.8 : 0.2, 'triangle', 0.13)),
+      annuler: () => note(700, 0, 0.2, 'sine', 0.1, 330)
+    };
+    return {
+      preparer() { if (etat.donnees && preferences().son && contexte === null) obtenir(); },
+      jouer(nom) {
+        if (!etat.donnees || !preferences().son || !contexte) return;
+        try { effets[nom](); } catch (e) { /* son indisponible */ }
+      }
+    };
+  })();
+
+
+
+
+
+
+  // Ancienne version : récupère les listes trouvées dans le navigateur.
+  // Si seule la sélection du dernier tirage a été enregistrée, on la réunit
+  // avec la liste du groupe initial quand elle existe, pour ne perdre aucun nom.
+  function migrerAncienneVersion() {
+    let cles = [];
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k && k !== CLE_STOCKAGE && /chef|equipe|équipe|eleve|élève|student|team|classe|group/i.test(k)) cles.push(k);
+      }
+    } catch (e) { return null; }
+    const classes = [];
+    for (const k of cles) {
+      let valeur;
+      try { valeur = JSON.parse(window.localStorage.getItem(k)); } catch (e) { continue; }
+      const sources = Array.isArray(valeur && valeur.classes) ? valeur.classes : [valeur];
+      for (const source of sources) {
+        const c = extraireAncienneListe(source);
+        if (c) classes.push(c);
+      }
+    }
+    if (!classes.length) return null;
+    etat.messageMigration = 'Des listes enregistrées par une ancienne version ont été récupérées. Vérifiez-les avant le prochain tirage.';
+    return { version: VERSION_DONNEES, classeActive: classes[0].id, classes };
+  }
+
+
+  function charger() {
+    let d = null;
+    const brut = lireStockage(CLE_STOCKAGE);
+    if (brut) {
+      try { d = normaliser(JSON.parse(brut)); } catch (e) { d = null; }
+    }
+    if (!d) d = migrerAncienneVersion() || donneesInitiales();
+    etat.donnees = d;
+    sauver();
+  }
+
+  /* =====================================================================
+     Classes et élèves
+     ===================================================================== */
+  function classeActive() {
+    const d = etat.donnees;
+    return d.classes.find((c) => c.id === d.classeActive) || d.classes[0];
+  }
+
+  function changerClasse(id) {
+    if (!etat.donnees.classes.some((c) => c.id === id)) return;
+    etat.donnees.classeActive = id;
+    etat.messagePreparation = null;
+    etat.brouillonRegle = { a: '', type: 'separer', b: '' };
+    etat.messageRegles = null;
+    etat.messageEtiquettes = null;
+    sauver();
+    rendre();
+  }
+
+  async function copierClasse() {
+    const source = classeActive();
+    const nom = await demander({ titre: 'Nouvelle classe', message: 'La nouvelle classe reprend la liste et les réglages de « ' + source.nom + ' ». Les historiques repartent de zéro.', champ: 'Nom de la nouvelle classe', valeur: 'Copie de ' + source.nom, confirmer: 'Créer la classe' });
+    if (!nom) return;
+    const copie = nouvelleClasse(nom, []);
+    const nouveauxIds = new Map();
+    copie.eleves = source.eleves.map((e) => {
+      const id = nouvelId('eleve');
+      nouveauxIds.set(e.id, id);
+      return { id, nom: e.nom, selectionne: e.selectionne, etiquettes: (e.etiquettes || []).slice() };
+    });
+    copie.regles = (source.regles || []).map((g) => ({ id: nouvelId('regle'), type: g.type, a: nouveauxIds.get(g.a), b: nouveauxIds.get(g.b) }));
+    copie.reglages = Object.assign({}, source.reglages);
+    copie.etiquettes = (source.etiquettes || []).map((x) => Object.assign({}, x));
+    etat.donnees.classes.push(copie);
+    etat.donnees.classeActive = copie.id;
+    etat.messagePreparation = { type: 'info', texte: 'Classe « ' + copie.nom + ' » créée. Modifiez sa liste ci-dessous.' };
+    sauver();
+    rendre();
+    annoncer('Classe ' + copie.nom + ' créée.');
+  }
+
+  async function renommerClasse() {
+    const classe = classeActive();
+    const nom = await demander({ titre: 'Renommer la classe', champ: 'Nouveau nom', valeur: classe.nom, confirmer: 'Renommer' });
+    if (!nom) return;
+    classe.nom = nettoyerNom(nom);
+    sauver();
+    rendre();
+  }
+
+  async function supprimerClasse() {
+    const d = etat.donnees;
+    if (d.classes.length <= 1) return;
+    const classe = classeActive();
+    const ok = await confirmer({ titre: 'Supprimer la classe ?', message: 'La classe « ' + classe.nom + ' », sa liste d\'élèves et ses historiques seront supprimés de ce navigateur. Cette action est définitive.', confirmer: 'Supprimer', danger: true });
+    if (!ok) return;
+    d.classes = d.classes.filter((c) => c.id !== classe.id);
+    d.classeActive = d.classes[0].id;
+    etat.messagePreparation = { type: 'info', texte: 'Classe « ' + classe.nom + ' » supprimée.' };
+    sauver();
+    rendre();
+  }
+
+  function ajouterEleves(texte) {
+    const classe = classeActive();
+    const existants = new Set(classe.eleves.map((e) => e.nom.toLocaleLowerCase('fr')));
+    const noms = String(texte).split(/[\n;,]+/).map(nettoyerNom).filter(Boolean);
+    const ajoutes = [];
+    const doublons = [];
+    for (const nom of noms) {
+      const cle = nom.toLocaleLowerCase('fr');
+      if (existants.has(cle)) { doublons.push(nom); continue; }
+      existants.add(cle);
+      classe.eleves.push({ id: nouvelId('eleve'), nom, selectionne: true });
+      ajoutes.push(nom);
+    }
+    const parties = [];
+    if (ajoutes.length) parties.push(pluriel(ajoutes.length, 'élève ajouté', 'élèves ajoutés') + '.');
+    if (doublons.length) parties.push('Déjà dans la liste : ' + doublons.join(', ') + '.');
+    etat.messagePreparation = parties.length ? { type: doublons.length && !ajoutes.length ? 'erreur' : 'info', texte: parties.join(' ') } : null;
+    sauver();
+    return ajoutes.length;
+  }
+
+  async function retirerEleve(id) {
+    const classe = classeActive();
+    const eleve = classe.eleves.find((e) => e.id === id);
+    if (!eleve) return;
+    const ok = await confirmer({ titre: 'Retirer ' + eleve.nom + ' ?', message: eleve.nom + ' sera retiré(e) définitivement de la liste de « ' + classe.nom + ' », avec son historique. Pour une simple absence, décochez plutôt la case.', confirmer: 'Retirer de la liste', danger: true });
+    if (!ok) return;
+    classe.eleves = classe.eleves.filter((e) => e.id !== id);
+    delete classe.compteurChefs[id];
+    classe.regles = (classe.regles || []).filter((g) => g.a !== id && g.b !== id);
+    for (const cle of Object.keys(classe.compteurBinomes)) {
+      if (cle.split('|').includes(id)) delete classe.compteurBinomes[cle];
+    }
+    if (classe.tirage && classe.tirage.participants.includes(id)) classe.tirage = null;
+    etat.messagePreparation = { type: 'info', texte: eleve.nom + ' a été retiré(e) de la liste.' };
+    sauver();
+    rendre();
+  }
+
+  function basculerEleve(id, coche) {
+    const eleve = classeActive().eleves.find((e) => e.id === id);
+    if (!eleve) return;
+    eleve.selectionne = coche;
+    etat.messagePreparation = null;
+    sauver();
+    rendre();
+  }
+
+  function cocherTous(valeur) {
+    classeActive().eleves.forEach((e) => { e.selectionne = valeur; });
+    etat.messagePreparation = null;
+    sauver();
+    rendre();
+  }
+
+
+  /* =====================================================================
+     Configuration de la répartition
+     ===================================================================== */
+
+  function changerReglage(cle, valeur) {
+    const classe = classeActive();
+    const r = classe.reglages;
+    if (cle === 'taille') r.taille = Math.max(2, Math.min(99, parseInt(valeur, 10) || 2));
+    else if (cle === 'nombre') r.nombre = Math.max(1, Math.min(99, parseInt(valeur, 10) || 1));
+    else if (cle === 'mode') r.mode = valeur === 'nombre' ? 'nombre' : 'taille';
+    else if (cle === 'dos') r.dos = DOS_CARTES[valeur] ? valeur : 'animaux';
+    else if (cle === 'suggestions') r.suggestions = !!valeur;
+    else if (cle === 'equilibrer') r.equilibrer = !!valeur;
+    else if (cle === 'delai') r.delai = DELAIS.includes(parseInt(valeur, 10)) ? parseInt(valeur, 10) : 4;
+    else if (cle === 'roles') r.roles = ROLES.map((x) => x.cle).filter((k) => valeur.includes(k));
+    // Le nombre d'équipes reste dans les limites de la liste cochée.
+    if (cle === 'nombre' || cle === 'mode') {
+      const n = classe.eleves.filter((e) => e.selectionne).length;
+      if (n >= 2) r.nombre = Math.min(r.nombre, Math.floor(n / 2));
+    }
+    if (cle === 'taille') {
+      const n = classe.eleves.filter((e) => e.selectionne).length;
+      if (n >= 2) r.taille = Math.min(r.taille, n);
+    }
+    sauver();
+    rendre();
+  }
+
+  /* =====================================================================
+     Historique (chefs et binômes)
+     ===================================================================== */
+
+
+
+
+
+
+
+
+  async function reinitialiserHistorique() {
+    const classe = classeActive();
+    const ok = await confirmer({ titre: 'Remettre l\'historique à zéro ?', message: 'Les compteurs de chefs, de rôles et de binômes de « ' + classe.nom + ' » et la liste de ses derniers tirages seront effacés. La liste des élèves et les règles sont conservées.', confirmer: 'Remettre à zéro', danger: true });
+    if (!ok) return;
+    classe.compteurChefs = {};
+    classe.compteurBinomes = {};
+    classe.compteurRoles = {};
+    classe.historiqueTirages = [];
+    classe.nbTirages = 0;
+    etat.messagePreparation = { type: 'info', texte: 'Historique remis à zéro.' };
+    sauver();
+    rendre();
+  }
+
+
+  /* =====================================================================
+     Règles de groupe (toujours ensemble / jamais ensemble)
+     ===================================================================== */
+
+
+
+
+
+
+  function ajouterRegle() {
+    const classe = classeActive();
+    const b = etat.brouillonRegle;
+    const erreur = (texte) => { etat.messageRegles = { type: 'erreur', texte }; rendre(); };
+    if (!b.a || !b.b) return erreur('Choisissez deux élèves.');
+    if (b.a === b.b) return erreur('Choisissez deux élèves différents.');
+    if (!classe.regles) classe.regles = [];
+    const nomA = nomEleve(classe, b.a);
+    const nomB = nomEleve(classe, b.b);
+    if (classe.regles.some((g) => clePaire(g.a, g.b) === clePaire(b.a, b.b))) {
+      return erreur('Une règle existe déjà pour ' + nomA + ' et ' + nomB + '. Supprimez-la pour la changer.');
+    }
+    const nouvelle = { id: nouvelId('regle'), type: b.type === 'ensemble' ? 'ensemble' : 'separer', a: b.a, b: b.b };
+    const analyse = analyserRegles(classe.eleves.map((e) => e.id), classe.regles.concat(nouvelle));
+    if (analyse.conflit) {
+      return erreur('Cette règle contredit les autres : ' + nomEleve(classe, analyse.conflit.a) + ' et ' + nomEleve(classe, analyse.conflit.b) + ' seraient à la fois ensemble et séparés.');
+    }
+    classe.regles.push(nouvelle);
+    etat.messageRegles = { type: 'info', texte: 'Règle ajoutée : ' + nomA + ' et ' + nomB + (nouvelle.type === 'ensemble' ? ' toujours ensemble.' : ' jamais ensemble.') };
+    b.b = '';
+    sauver();
+    rendre();
+  }
+
+  function supprimerRegle(id) {
+    const classe = classeActive();
+    const regle = (classe.regles || []).find((g) => g.id === id);
+    if (!regle) return;
+    classe.regles = classe.regles.filter((g) => g.id !== id);
+    etat.messageRegles = { type: 'info', texte: 'Règle supprimée : ' + nomEleve(classe, regle.a) + ' et ' + nomEleve(classe, regle.b) + '.' };
+    sauver();
+    rendre();
+  }
+
+  /* =====================================================================
+     Étiquettes (page « Composition des équipes »)
+     ===================================================================== */
+  function ajouterEtiquette(texte) {
+    const classe = classeActive();
+    const nom = nettoyerEtiquette(texte);
+    if (!classe.etiquettes) classe.etiquettes = [];
+    const erreur = (t) => { etat.messageEtiquettes = { type: 'erreur', texte: t }; rendre(); };
+    if (!nom) return erreur('Tapez le nom de l\'étiquette, par exemple « Lecteur » ou « Niveau 1 ».');
+    if (classe.etiquettes.length >= ETIQUETTES_MAX) return erreur('Une classe peut avoir au plus ' + ETIQUETTES_MAX + ' étiquettes.');
+    if (classe.etiquettes.some((x) => x.nom.toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr'))) return erreur('L\'étiquette « ' + nom + ' » existe déjà.');
+    classe.etiquettes.push({ id: nouvelId('etiquette'), nom });
+    etat.messageEtiquettes = { type: 'info', texte: 'Étiquette « ' + nom + ' » ajoutée. Cochez les élèves concernés.' };
+    sauver();
+    rendre();
+    const champ = document.getElementById('nouvelle-etiquette');
+    if (champ) champ.focus();
+  }
+
+  async function supprimerEtiquette(id) {
+    const classe = classeActive();
+    const etiquette = (classe.etiquettes || []).find((x) => x.id === id);
+    if (!etiquette) return;
+    const ok = await confirmer({ titre: 'Supprimer l\'étiquette « ' + etiquette.nom + ' » ?', message: 'Les élèves perdent cette étiquette. La liste des élèves n\'est pas modifiée.', confirmer: 'Supprimer', danger: true });
+    if (!ok) return;
+    classe.etiquettes = classe.etiquettes.filter((x) => x.id !== id);
+    classe.eleves.forEach((e) => { e.etiquettes = (e.etiquettes || []).filter((x) => x !== id); });
+    etat.messageEtiquettes = { type: 'info', texte: 'Étiquette « ' + etiquette.nom + ' » supprimée.' };
+    sauver();
+    rendre();
+  }
+
+  function basculerEtiquette(eleveId, etiquetteId, coche) {
+    const eleve = classeActive().eleves.find((e) => e.id === eleveId);
+    if (!eleve) return;
+    const liste = new Set(eleve.etiquettes || []);
+    if (coche) liste.add(etiquetteId); else liste.delete(etiquetteId);
+    eleve.etiquettes = [...liste];
+    sauver();
+    rendre();
+  }
+
+  // Résumé des étiquettes d'une équipe (« Lecteur ×1 »), pour vérifier le mélange.
+  function resumeEtiquettes(classe, ids) {
+    const etiquettes = classe.etiquettes || [];
+    if (!etiquettes.length || !ids.length) return '';
+    const parId = new Map(classe.eleves.map((e) => [e.id, e.etiquettes || []]));
+    const morceaux = etiquettes
+      .map((x) => ({ nom: x.nom, n: ids.filter((id) => (parId.get(id) || []).includes(x.id)).length }))
+      .filter((x) => x.n);
+    if (!morceaux.length) return '';
+    return h('p', { class: 'resume-etiquettes' }, h('span', { class: 'sr' }, 'Étiquettes : '), morceaux.map((x) => h('span', null, x.nom + ' ×' + x.n)));
+  }
+
+  /* =====================================================================
+     Correction des équipes après le tirage
+     ===================================================================== */
+  function commencerCorrection() {
+    const res = classeActive().dernierResultat;
+    if (!res || !res.equipes.every((e) => e.chefId && Array.isArray(e.membresIds))) return;
+    etat.correction = {
+      equipes: res.equipes.map((e) => [{ id: e.chefId, nom: e.chef }].concat(e.membresIds.map((id, j) => ({ id, nom: e.membres[j] })))),
+      selection: null
+    };
+    rendre();
+    annoncer('Correction des équipes : touchez deux élèves pour les échanger.');
+  }
+
+  function toucherPlace(e, p) {
+    const c = etat.correction;
+    if (!c) return;
+    if (!c.selection) {
+      c.selection = { e, p };
+      rendre();
+      annoncer(c.equipes[e][p].nom + ' est sélectionné(e). Touchez l\'élève avec qui l\'échanger.');
+      return;
+    }
+    const a = c.selection;
+    c.selection = null;
+    if (a.e === e && a.p === p) { rendre(); return; }
+    const premier = c.equipes[a.e][a.p];
+    const second = c.equipes[e][p];
+    const avant = { a: rectanglePlace(a.e, a.p), b: rectanglePlace(e, p) };
+    c.equipes[a.e][a.p] = second;
+    c.equipes[e][p] = premier;
+    rendre();
+    animerEchange(a, { e, p }, avant, premier.nom, second.nom);
+    annoncer(premier.nom + ' et ' + second.nom + ' ont été échangés.');
+  }
+
+  function rectanglePlace(e, p) {
+    const el = document.querySelector('[data-cle="place-' + e + '-' + p + '"]');
+    return el ? el.getBoundingClientRect() : null;
+  }
+
+  // Les deux élèves « s'envolent » chacun vers la place de l'autre, en se croisant sur deux arcs.
+  function animerEchange(a, b, avant, nomA, nomB) {
+    const placeA = document.querySelector('[data-cle="place-' + a.e + '-' + a.p + '"]');
+    const placeB = document.querySelector('[data-cle="place-' + b.e + '-' + b.p + '"]');
+    if (!placeA || !placeB) return;
+    placeA.classList.add('vient-d-echanger');
+    placeB.classList.add('vient-d-echanger');
+    if (animationsReduites() || !avant.a || !avant.b || typeof placeA.animate !== 'function') return;
+    voler(nomA, avant.a, placeB.getBoundingClientRect(), 1, placeB);
+    voler(nomB, avant.b, placeA.getBoundingClientRect(), 1, placeA);
+  }
+
+  function voler(nom, de, vers, sens, cible) {
+    const fantome = h('div', { class: 'fantome', 'aria-hidden': 'true' }, nom);
+    fantome.style.left = de.left + 'px';
+    fantome.style.top = de.top + 'px';
+    fantome.style.width = de.width + 'px';
+    fantome.style.height = de.height + 'px';
+    document.body.append(fantome);
+    cible.style.visibility = 'hidden';
+    const dx = vers.left - de.left;
+    const dy = vers.top - de.top;
+    const distance = Math.hypot(dx, dy) || 1;
+    const arc = sens * Math.max(30, Math.min(110, distance / 3));
+    // Décalage perpendiculaire au trajet : les deux élèves se croisent de part et d'autre.
+    const mx = dx / 2 + (-dy / distance) * arc;
+    const my = dy / 2 + (dx / distance) * arc;
+    const animation = fantome.animate([
+      { transform: 'translate(0, 0) scale(1)', width: de.width + 'px' },
+      { transform: 'translate(' + mx + 'px, ' + my + 'px) scale(1.15)', offset: 0.5 },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(1)', width: vers.width + 'px' }
+    ], { duration: 700, easing: 'cubic-bezier(.45, .05, .3, 1)' });
+    const fin = () => { fantome.remove(); cible.style.visibility = ''; };
+    animation.onfinish = fin;
+    animation.oncancel = fin;
+  }
+
+  function annulerCorrection() {
+    etat.correction = null;
+    rendre();
+  }
+
+  // Les rôles restent attachés à leur place : l'élève qui arrive reprend le rôle de la place.
+  function validerCorrection() {
+    const classe = classeActive();
+    const ancien = classe.dernierResultat;
+    const c = etat.correction;
+    if (!ancien || !c) return;
+    corrigerResultat(classe, c.equipes);
+    etat.correction = null;
+    sauver();
+    rendre();
+    afficherToast('Équipes corrigées. L\'historique en tient compte.');
+  }
+
+
+  /* =====================================================================
+     Pendant le tirage : chef choisi à la main, élève en retard
+     ===================================================================== */
+
+  async function choisirChefManuellement() {
+    const classe = classeActive();
+    const t = classe.tirage;
+    const roulette = etat.annonceChef && etat.annonceChef.phase === 'roulette';
+    if (!t || t.phase !== 'choix' || t.equipes[t.courante].membres.length !== 1 || roulette) return;
+    const candidats = elevesLibres(t).filter((id) => chefPossible(t, id))
+      .sort((a, b) => comparerNoms(nomEleve(classe, a), nomEleve(classe, b)));
+    if (!candidats.length) { afficherToast('Aucun autre élève ne peut être chef de cette équipe.'); return; }
+    const id = await ouvrirModale({
+      titre: 'Choisir le chef d\'équipe',
+      message: 'Le chef choisi à la main compte comme chef dans l\'historique. Les élèves qui rendraient les règles de groupe impossibles ne sont pas proposés.',
+      actions: [{ texte: 'Garder ' + nomEleve(classe, t.equipes[t.courante].chef), valeur: null }]
+        .concat(candidats.map((c) => ({ texte: nomEleve(classe, c), valeur: c })))
+    });
+    if (!id || classeActive().tirage !== t || t.equipes[t.courante].membres.length !== 1) return;
+    remplacerChef(t, id);
+    arreterRoulette();
+    etat.annonceChef = { phase: 'revele', nom: nomEleve(classe, id) };
+    sauver();
+    rendre();
+    Son.jouer('chef');
+    annoncer('Nouveau chef d\'équipe : ' + nomEleve(classe, id) + '.');
+    focusSurcouche();
+  }
+
+
+  async function ajouterRetardataire() {
+    const classe = classeActive();
+    const t = classe.tirage;
+    if (!t || (etat.annonceChef && etat.annonceChef.phase === 'roulette')) return;
+    const presents = new Set(t.participants);
+    const absents = classe.eleves.filter((e) => !presents.has(e.id)).sort((a, b) => comparerNoms(a.nom, b.nom));
+    const choix = h('select', { id: 'retard-eleve' },
+      h('option', { value: '' }, absents.length ? 'Choisir un élève absent…' : 'Aucun élève absent dans la liste'),
+      absents.map((e) => h('option', { value: e.id }, e.nom)));
+    const saisie = h('input', { type: 'text', id: 'retard-nom', maxlength: '40', autocomplete: 'off', placeholder: 'Prénom' });
+    const erreur = h('p', { class: 'message erreur', role: 'alert', style: 'margin:0' });
+    let cible = null;
+    const verifier = () => {
+      const nom = nettoyerNom(saisie.value);
+      if (choix.value) { cible = { id: choix.value }; return true; }
+      if (nom) {
+        if (classe.eleves.some((e) => e.nom.toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr'))) {
+          erreur.textContent = nom + ' est déjà dans la liste : choisissez ce nom dans le menu.';
+          return false;
+        }
+        cible = { nom };
+        return true;
+      }
+      erreur.textContent = 'Choisissez un élève absent ou tapez un prénom.';
+      return false;
+    };
+    const ok = await ouvrirModale({
+      titre: 'Élève en retard',
+      message: 'L\'élève rejoint le tirage en cours, dans l\'équipe la plus petite. Si cette équipe choisit encore ses camarades, il devient une carte cachée.',
+      contenu: h('div', { style: 'display:grid;gap:8px' },
+        h('label', { for: 'retard-eleve', style: 'font-weight:650' }, 'Élève de la liste'),
+        choix,
+        h('label', { for: 'retard-nom', style: 'font-weight:650' }, 'Ou nouvel élève'),
+        saisie,
+        erreur),
+      focus: choix,
+      actions: [{ texte: 'Annuler', valeur: null }, { texte: 'Ajouter au tirage', valeur: true, classe: 'btn-primaire', verifier }]
+    });
+    if (!ok || !cible || classeActive().tirage !== t) return;
+    let eleve;
+    if (cible.id) eleve = classe.eleves.find((e) => e.id === cible.id);
+    else { eleve = { id: nouvelId('eleve'), nom: cible.nom, selectionne: true }; classe.eleves.push(eleve); }
+    const place = placerRetardataire(classe, eleve.id);
+    if (!place) {
+      if (!cible.id) classe.eleves = classe.eleves.filter((e) => e.id !== eleve.id);
+      afficherToast('Impossible d\'ajouter ' + eleve.nom + ' sans enfreindre les règles de groupe.');
+      return;
+    }
+    eleve.selectionne = true;
+    sauver();
+    rendre();
+    afficherToast(place.direct
+      ? eleve.nom + ' rejoint l\'équipe ' + (place.equipe + 1) + ' (' + t.nomsEquipes[place.equipe] + ').'
+      : eleve.nom + ' a rejoint les cartes cachées.');
+  }
+
+  /* =====================================================================
+     Copie, sauvegarde et import
+     ===================================================================== */
+  function afficherToast(texte) {
+    const toast = document.getElementById('toast');
+    toast.textContent = texte;
+    toast.hidden = false;
+    window.clearTimeout(etat.minuteurToast);
+    etat.minuteurToast = window.setTimeout(() => { toast.hidden = true; }, 2800);
+    annoncer(texte);
+  }
+
+  // Copie dans le presse-papiers ; si la vue le refuse, montre le texte sélectionné à copier soi-même.
+  function copierTexte(texte, titre, succes) {
+    const secours = () => montrerTexteACopier(titre, texte);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texte).then(() => afficherToast(succes), secours);
+        return;
+      }
+    } catch (e) { /* secours ci-dessous */ }
+    secours();
+  }
+
+  function montrerTexteACopier(titre, texte) {
+    const zone = h('textarea', { id: 'texte-a-copier', readonly: true, rows: '10', style: 'font-family:ui-monospace,Menlo,monospace;font-size:.9rem' });
+    zone.value = texte;
+    ouvrirModale({
+      titre,
+      message: 'La copie automatique n\'est pas disponible ici. Le texte est sélectionné : copiez-le avec Cmd + C (Mac) ou Ctrl + C, ou par un appui long sur téléphone.',
+      contenu: zone,
+      focus: zone,
+      actions: [{ texte: 'Fermer', valeur: null, classe: 'btn-primaire' }]
+    });
+    window.setTimeout(() => { zone.focus(); zone.select(); }, 30);
+  }
+
+
+  function copierEquipes(res) {
+    if (!res) return;
+    copierTexte(texteEquipes(res), 'Copier les équipes', 'Équipes copiées. Collez-les dans un document ou un message.');
+  }
+
+  function texteSauvegarde() {
+    const donnees = JSON.parse(JSON.stringify(etat.donnees));
+    donnees.classes.forEach((c) => { c.tirage = null; });
+    return JSON.stringify({ format: 'les-chefs-d-equipe', version: VERSION_DONNEES, exporteLe: new Date().toISOString(), donnees });
+  }
+
+  function copierSauvegarde() {
+    const n = etat.donnees.classes.length;
+    copierTexte(texteSauvegarde(), 'Copier la sauvegarde', 'Sauvegarde copiée (' + pluriel(n, 'classe') + '). Gardez-la dans une note ou un courriel.');
+  }
+
+  function telechargerSauvegarde() {
+    try {
+      const url = URL.createObjectURL(new Blob([texteSauvegarde()], { type: 'application/json' }));
+      const lien = h('a', { href: url, download: 'chefs-d-equipe-' + new Date().toISOString().slice(0, 10) + '.json', style: 'display:none' });
+      document.body.append(lien);
+      lien.click();
+      lien.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      afficherToast('Fichier de sauvegarde téléchargé.');
+    } catch (e) {
+      copierSauvegarde();
+    }
+  }
+
+
+  async function importerSauvegarde() {
+    const zone = h('textarea', { id: 'import-texte', rows: '6', placeholder: 'Collez ici le texte de la sauvegarde', autocomplete: 'off' });
+    const fichier = h('input', { type: 'file', id: 'import-fichier', accept: '.json,application/json,text/plain' });
+    const erreur = h('p', { class: 'message erreur', role: 'alert', style: 'margin:0' });
+    fichier.addEventListener('change', () => {
+      const f = fichier.files && fichier.files[0];
+      if (!f) return;
+      f.text().then((t) => { zone.value = t; erreur.textContent = ''; }, () => { erreur.textContent = 'Impossible de lire ce fichier.'; });
+    });
+    let lu = null;
+    const verifier = () => {
+      lu = lireSauvegarde(zone.value);
+      if (!lu) {
+        erreur.textContent = zone.value.trim()
+          ? 'Ce texte n\'est pas une sauvegarde des Chefs d\'équipe. Copiez-la de nouveau, en entier.'
+          : 'Collez d\'abord le texte de la sauvegarde ou choisissez le fichier.';
+        zone.focus();
+        return false;
+      }
+      return true;
+    };
+    const contenu = h('div', { style: 'display:grid;gap:8px' },
+      h('label', { for: 'import-texte', style: 'font-weight:650' }, 'Texte de la sauvegarde'),
+      zone,
+      h('label', { for: 'import-fichier', style: 'font-weight:650' }, 'Ou fichier de sauvegarde'),
+      fichier,
+      erreur
+    );
+    const choix = await ouvrirModale({
+      titre: 'Importer une sauvegarde',
+      message: '« Ajouter les classes » garde vos classes actuelles. « Remplacer tout » efface d\'abord toutes les classes de ce navigateur.',
+      contenu,
+      focus: zone,
+      actions: [
+        { texte: 'Annuler', valeur: null },
+        { texte: 'Remplacer tout', valeur: 'remplacer', classe: 'btn-danger', verifier },
+        { texte: 'Ajouter les classes', valeur: 'ajouter', classe: 'btn-primaire', verifier }
+      ]
+    });
+    if (!choix || !lu) return;
+    lu.classes.forEach((c) => { c.tirage = null; });
+    if (choix === 'remplacer') {
+      etat.donnees = lu;
+      appliquerTheme();
+    } else {
+      const ids = new Set(etat.donnees.classes.map((c) => c.id));
+      const noms = new Set(etat.donnees.classes.map((c) => c.nom.toLocaleLowerCase('fr')));
+      for (const c of lu.classes) {
+        if (ids.has(c.id)) c.id = nouvelId('classe');
+        if (noms.has(c.nom.toLocaleLowerCase('fr'))) c.nom = nettoyerNom(c.nom + ' (importée)');
+        etat.donnees.classes.push(c);
+      }
+      etat.donnees.classeActive = lu.classes[0].id;
+    }
+    etat.vue = 'preparation';
+    etat.messagePreparation = null;
+    etat.messageRegles = null;
+    sauver();
+    rendre();
+    afficherToast(pluriel(lu.classes.length, 'classe importée', 'classes importées') + '.');
+  }
+
+  /* =====================================================================
+     Tirage
+     ===================================================================== */
+  function lancerSelection() {
+    const classe = classeActive();
+    const r = creerTirage(classe);
+    if (r.erreur) {
+      etat.messagePreparation = { type: 'erreur', texte: r.erreur };
+      rendre();
+      annoncer(r.erreur);
+      const champ = document.getElementById('message-lancement');
+      if (champ) champ.scrollIntoView({ block: 'center' });
+      return;
+    }
+    etat.messagePreparation = null;
+    etat.equipesVisibles = false;
+    etat.vue = 'tirage';
+    sauver();
+    lancerAnnonceChef();
+  }
+
+
+
+
+  function choisirCarte(index) {
+    const classe = classeActive();
+    const t = classe.tirage;
+    if (!t || etat.annonceChef) return;
+    const eleve = revelerCarte(t, index);
+    if (!eleve) return;
+    Son.jouer('carte');
+    const nom = nomEleve(classe, eleve);
+    const restant = t.tailles[t.courante] - t.equipes[t.courante].membres.length;
+    sauver();
+    rendre();
+    if (t.phase === 'complete') {
+      annoncer(nom + ' rejoint l\'équipe. Équipe complète.');
+      window.setTimeout(lancerTransition, animationsReduites() ? 0 : 650);
+    } else {
+      annoncer(nom + ' rejoint l\'équipe. Encore ' + pluriel(restant, 'camarade') + ' à choisir.');
+    }
+  }
+
+  // Rétablit la situation qui précédait la dernière carte révélée.
+  // Possible uniquement tant que le chef suivant n'est pas désigné ; les historiques ne sont pas touchés.
+  function annulerDernierChoix() {
+    const classe = classeActive();
+    const t = classe.tirage;
+    if (!t || !t.choix.length || etat.annonceChef) return;
+    arreterTransition();
+    const annule = annulerChoix(t);
+    sauver();
+    rendre();
+    Son.jouer('annuler');
+    annoncer('Dernier choix annulé : ' + nomEleve(classe, annule.eleve) + ' retourne parmi les cartes.');
+    const bouton = document.querySelector('.carte[data-index="' + annule.index + '"]');
+    if (bouton) bouton.focus({ preventScroll: true });
+  }
+
+  function lancerTransition() {
+    const classe = classeActive();
+    const t = classe.tirage;
+    if (!t || t.phase !== 'complete' || etat.vue !== 'tirage') return;
+    arreterTransition();
+    const delai = classe.reglages.delai;
+    etat.transition = { reste: delai > 0 ? delai : null };
+    Son.jouer('complete');
+    rendre();
+    if (!delai) {
+      const bouton = document.querySelector('[data-cle="continuer"]');
+      if (bouton) bouton.focus({ preventScroll: true });
+      return;
+    }
+    etat.minuteurTransition = window.setInterval(() => {
+      if (!etat.transition) return;
+      etat.transition.reste -= 1;
+      if (etat.transition.reste <= 0) {
+        poursuivre();
+      } else {
+        const span = document.getElementById('compte-a-rebours');
+        if (span) span.textContent = String(etat.transition.reste);
+      }
+    }, 1000);
+  }
+
+  function arreterTransition() {
+    if (etat.minuteurTransition) window.clearInterval(etat.minuteurTransition);
+    etat.minuteurTransition = null;
+    etat.transition = null;
+  }
+
+  function poursuivre() {
+    const classe = classeActive();
+    arreterTransition();
+    const suite = equipeSuivante(classe);
+    if (suite === 'chef') {
+      sauver();
+      lancerAnnonceChef();
+    } else if (suite === 'fin') {
+      terminerTirage(classe);
+    }
+  }
+
+  function terminerTirage(classe) {
+    cloturerTirage(classe);
+    etat.vue = 'resultat';
+    etat.equipesVisibles = false;
+    sauver();
+    rendre();
+    Son.jouer('fin');
+    annoncer('Toutes les équipes sont formées.');
+    const titre = document.getElementById('titre-resultat');
+    if (titre) titre.focus({ preventScroll: true });
+  }
+
+  async function arreterTirage() {
+    const ok = await confirmer({ titre: 'Arrêter ce tirage ?', message: 'Les équipes de ce tirage ne seront pas enregistrées et les historiques restent inchangés. La liste et les cases cochées sont conservées.', confirmer: 'Arrêter le tirage', annuler: 'Continuer le tirage', danger: true });
+    if (!ok) return;
+    arreterTransition();
+    arreterRoulette();
+    etat.annonceChef = null;
+    classeActive().tirage = null;
+    etat.vue = 'preparation';
+    sauver();
+    rendre();
+  }
+
+  function reprendreTirage() {
+    const t = classeActive().tirage;
+    if (!t) return;
+    etat.vue = 'tirage';
+    rendre();
+    if (t.phase === 'complete') lancerTransition();
+  }
+
+  function nouveauTirage() {
+    etat.vue = 'preparation';
+    etat.messagePreparation = null;
+    rendre();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Annonce du chef ---------- */
+  function lancerAnnonceChef() {
+    const classe = classeActive();
+    const t = classe.tirage;
+    arreterRoulette();
+    const chef = nomEleve(classe, t.equipes[t.courante].chef);
+    if (animationsReduites()) {
+      etat.annonceChef = { phase: 'revele', nom: chef };
+      Son.jouer('chef');
+      rendre();
+      annoncer('Nouveau chef d\'équipe : ' + chef + '.');
+      focusSurcouche();
+      return;
+    }
+    const noms = [t.equipes[t.courante].chef].concat(t.cartes.map((c) => c.eleve)).map((id) => nomEleve(classe, id));
+    etat.annonceChef = { phase: 'roulette', nom: noms[entierAleatoire(noms.length)] };
+    rendre();
+    let tours = 0;
+    etat.minuteurRoulette = window.setInterval(() => {
+      tours += 1;
+      if (tours >= 14 || noms.length < 2) {
+        arreterRoulette();
+        etat.annonceChef = { phase: 'revele', nom: chef };
+      Son.jouer('chef');
+        rendre();
+        annoncer('Nouveau chef d\'équipe : ' + chef + '.');
+        focusSurcouche();
+        return;
+      }
+      let suivant = noms[entierAleatoire(noms.length)];
+      if (suivant === etat.annonceChef.nom && noms.length > 1) suivant = noms[(noms.indexOf(suivant) + 1) % noms.length];
+      etat.annonceChef.nom = suivant;
+      const span = document.getElementById('nom-roulette');
+      if (span) span.textContent = suivant;
+      Son.jouer('tic');
+    }, 95);
+  }
+
+  function arreterRoulette() {
+    if (etat.minuteurRoulette) window.clearInterval(etat.minuteurRoulette);
+    etat.minuteurRoulette = null;
+  }
+
+  function fermerAnnonceChef() {
+    if (!etat.annonceChef || etat.annonceChef.phase !== 'revele') return;
+    etat.annonceChef = null;
+    rendre();
+    const premiere = document.querySelector('.carte:not(:disabled)');
+    if (premiere) premiere.focus({ preventScroll: true });
+  }
+
+  function focusSurcouche() {
+    const b = document.querySelector('.surcouche .btn-primaire');
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  /* =====================================================================
+     Plein écran natif ou mode immersif
+     ===================================================================== */
+  function pleinEcranNatifDisponible() {
+    const el = document.documentElement;
+    return !!((el.requestFullscreen || el.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
+  }
+
+  function elementPleinEcran() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function estEnPleinEcran() {
+    return !!elementPleinEcran() || document.body.classList.contains('immersif');
+  }
+
+  // Plein écran natif quand il est disponible ; sinon (iPhone, vue intégrée qui le refuse
+  // ou ne répond pas), mode immersif CSS qui remplit la zone visible de la page.
+  function basculerPleinEcran() {
+    if (document.body.classList.contains('immersif')) { quitterImmersif(); return; }
+    if (elementPleinEcran()) {
+      const sortir = document.exitFullscreen || document.webkitExitFullscreen;
+      try { const r = sortir.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) { /* rien */ }
+      return;
+    }
+    if (!pleinEcranNatifDisponible()) { entrerImmersif(); return; }
+    const secours = () => {
+      if (!elementPleinEcran() && !document.body.classList.contains('immersif')) entrerImmersif();
+    };
+    const el = document.documentElement;
+    const entrer = el.requestFullscreen || el.webkitRequestFullscreen;
+    try {
+      const r = entrer.call(el);
+      if (r && r.catch) r.catch(secours);
+    } catch (e) { secours(); return; }
+    window.setTimeout(secours, 700);
+  }
+
+  function entrerImmersif() {
+    document.body.classList.add('immersif');
+    window.scrollTo(0, 0);
+    majPleinEcran();
+    annoncer('Mode plein écran activé.');
+  }
+
+  function quitterImmersif() {
+    document.body.classList.remove('immersif');
+    majPleinEcran();
+    annoncer('Mode plein écran fermé.');
+  }
+
+  function boutonPleinEcran(classeSupp) {
+    return h('button', { type: 'button', class: 'btn btn-plein-ecran ' + (classeSupp || ''), 'data-cle': 'plein-ecran-' + etat.vue, onclick: basculerPleinEcran });
+  }
+
+  function majPleinEcran() {
+    const actif = estEnPleinEcran();
+    document.querySelectorAll('.btn-plein-ecran').forEach((b) => {
+      const libelle = actif ? 'Quitter le plein écran' : 'Plein écran';
+      b.replaceChildren(icone(actif ? 'quitter-plein-ecran' : 'plein-ecran'), h('span', { class: 'texte-long' }, libelle));
+      b.setAttribute('aria-label', libelle);
+      b.setAttribute('aria-pressed', actif ? 'true' : 'false');
+    });
+    window.requestAnimationFrame(ajusterGrille);
+  }
+
+  /* =====================================================================
+     Fenêtres de dialogue (sans prompt() ni confirm(), bloqués dans certaines vues intégrées)
+     ===================================================================== */
+  function ouvrirModale({ titre, message, champ, valeur, contenu, focus, actions, confirmer: texteOk, annuler: texteNon, danger }) {
+    return new Promise((resolve) => {
+      const racine = document.getElementById('modale-racine');
+      const precedent = document.activeElement;
+      let saisie = null;
+      const fermer = (v) => {
+        document.removeEventListener('keydown', clavier, true);
+        racine.replaceChildren();
+        document.getElementById('app').removeAttribute('inert');
+        if (precedent && document.contains(precedent) && precedent.focus) precedent.focus({ preventScroll: true });
+        resolve(v);
+      };
+      const valider = () => {
+        if (saisie) {
+          const v = nettoyerNom(saisie.value);
+          if (!v) { saisie.focus(); return; }
+          fermer(v);
+        } else fermer(true);
+      };
+      if (champ) {
+        saisie = h('input', { type: 'text', id: 'modale-champ', maxlength: '40', autocomplete: 'off' });
+        saisie.value = valeur || '';
+        saisie.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); valider(); } });
+      }
+      const liste = actions || [
+        { texte: texteNon || 'Annuler', valeur: null },
+        { texte: texteOk || 'Valider', classe: danger ? 'btn-danger-plein' : 'btn-primaire', valider: true }
+      ];
+      const boutons = liste.map((a) => h('button', {
+        type: 'button',
+        class: 'btn ' + (a.classe || ''),
+        onclick: () => {
+          if (a.valider) { valider(); return; }
+          if (a.verifier && !a.verifier()) return;
+          fermer(a.valeur);
+        }
+      }, a.texte));
+      const boite = h('div', { class: 'modale', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'modale-titre', 'aria-describedby': message ? 'modale-texte' : null },
+        h('h2', { id: 'modale-titre' }, titre),
+        message ? h('p', { id: 'modale-texte' }, message) : null,
+        saisie ? h('label', { for: 'modale-champ', style: 'display:block;font-weight:650;margin-bottom:6px' }, champ) : null,
+        saisie,
+        contenu || null,
+        h('div', { class: 'modale-actions' }, boutons)
+      );
+      const fond = h('div', { class: 'modale-fond', onclick: (e) => { if (e.target === fond) fermer(null); } }, boite);
+      function clavier(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(null); return; }
+        if (e.key === 'Tab') {
+          const focusables = [...boite.querySelectorAll('button, input, textarea, select')];
+          const premier = focusables[0];
+          const dernier = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+          else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+        }
+      }
+      document.addEventListener('keydown', clavier, true);
+      racine.replaceChildren(fond);
+      document.getElementById('app').setAttribute('inert', '');
+      if (focus) focus.focus();
+      else if (saisie) { saisie.focus(); saisie.select(); }
+      else boutons[boutons.length - 1].focus();
+    });
+  }
+  const demander = (options) => ouvrirModale(options);
+  const confirmer = (options) => ouvrirModale(options);
+
+  /* =====================================================================
+     Affichage
+     ===================================================================== */
+  function rendre() {
+    const actif = document.activeElement;
+    const cleFocus = actif && actif.dataset ? actif.dataset.cle : null;
+    const vue = document.getElementById('vue');
+    document.body.dataset.vue = etat.vue;
+
+    const emplacement = document.getElementById('emplacement-plein-ecran');
+    emplacement.replaceChildren(etat.vue === 'tirage' ? '' : boutonPleinEcran());
+
+    if (etat.vue === 'tirage' && classeActive().tirage) {
+      rendreTirage(vue);
+    } else {
+      if (etat.vue === 'tirage') etat.vue = 'preparation';
+      if (etat.vue === 'resultat' && !classeActive().dernierResultat) etat.vue = 'preparation';
+      document.body.dataset.vue = etat.vue;
+      if (etat.vue !== 'resultat') etat.correction = null;
+      vue.replaceChildren(etat.vue === 'resultat' ? vueResultat() : etat.vue === 'historique' ? vueHistorique() : etat.vue === 'composition' ? vueComposition() : vuePreparation());
+    }
+    rendreImpression();
+    majPleinEcran();
+
+    if (cleFocus) {
+      const cible = document.querySelector('[data-cle="' + cleFocus.replace(/"/g, '') + '"]');
+      if (cible && cible !== document.activeElement && !cible.disabled) cible.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------- Préparation ---------- */
+  function vuePreparation() {
+    const classe = classeActive();
+    const d = etat.donnees;
+    const coches = classe.eleves.filter((e) => e.selectionne);
+    const rep = calculerRepartition(coches.length, classe.reglages);
+    const r = classe.reglages;
+    const avertissementRegles = rep.erreur ? '' : messageRegles(classe, coches.map((e) => e.id), rep.tailles);
+
+    const alertes = [];
+    if (!etat.stockageOk) alertes.push(h('div', { class: 'alerte-stockage pleine-largeur', role: 'alert' }, 'Le navigateur refuse l\'enregistrement local : les listes seront perdues à la fermeture de la page.'));
+    if (etat.messageMigration) alertes.push(h('div', { class: 'bandeau-info pleine-largeur', role: 'status' }, h('p', null, etat.messageMigration), h('button', { type: 'button', class: 'btn btn-petit', onclick: () => { etat.messageMigration = ''; rendre(); } }, 'Compris')));
+
+    // Classe
+    const panneauClasse = h('section', { class: 'panneau pleine-largeur', 'aria-labelledby': 'titre-classe' },
+      h('h2', { id: 'titre-classe', class: 'sr' }, 'Classe'),
+      h('div', { class: 'barre-classe' },
+        h('div', { class: 'champ-classe' },
+          h('label', { for: 'choix-classe' }, 'Classe active'),
+          h('select', { id: 'choix-classe', 'data-cle': 'choix-classe', onchange: (e) => changerClasse(e.target.value) },
+            d.classes.map((c) => h('option', { value: c.id, selected: c.id === classe.id }, c.nom + ' (' + c.eleves.length + ')')))
+        ),
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'copier-classe', onclick: copierClasse }, 'Nouvelle classe (copie)'),
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'renommer-classe', onclick: renommerClasse }, 'Renommer'),
+        h('button', { type: 'button', class: 'btn btn-danger', 'data-cle': 'supprimer-classe', onclick: supprimerClasse, disabled: d.classes.length <= 1, title: d.classes.length <= 1 ? 'Il faut garder au moins une classe' : null }, 'Supprimer')
+      ),
+      h('div', { class: 'infos-classe' },
+        h('span', null, pluriel(classe.nbTirages || 0, 'tirage terminé', 'tirages terminés') + ' pour cette classe'),
+        h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'voir-historique', onclick: () => { etat.vue = 'historique'; rendre(); window.scrollTo(0, 0); } }, icone('historique'), 'Voir l\'historique'),
+        (classe.nbTirages || Object.keys(classe.compteurChefs).length)
+          ? h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'reinit-historique', onclick: reinitialiserHistorique }, 'Remettre l\'historique à zéro')
+          : null
+      )
+    );
+
+    // Élèves
+    const eleves = classe.eleves.slice().sort((a, b) => comparerNoms(a.nom, b.nom));
+    const zoneAjout = h('textarea', { id: 'ajout-eleves', 'data-cle': 'ajout-eleves', rows: '2', placeholder: 'Un prénom par ligne', autocomplete: 'off' });
+    zoneAjout.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); validerAjout(); } });
+    function validerAjout() {
+      if (!zoneAjout.value.trim()) { zoneAjout.focus(); return; }
+      ajouterEleves(zoneAjout.value);
+      rendre();
+      const z = document.getElementById('ajout-eleves');
+      if (z) z.focus();
+    }
+
+    const panneauEleves = h('section', { class: 'panneau', 'aria-labelledby': 'titre-eleves' },
+      h('h2', { id: 'titre-eleves' }, 'Élèves de « ' + classe.nom + ' »'),
+      h('div', { class: 'selection-tete' },
+        h('p', { class: 'compteur', 'aria-live': 'polite', style: 'margin:0' }, h('strong', null, String(coches.length)), ' ', coches.length > 1 ? 'élèves sélectionnés' : 'élève sélectionné', ' sur ' + classe.eleves.length),
+        h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'tout-cocher', onclick: () => cocherTous(true), disabled: !classe.eleves.length }, 'Tout cocher'),
+        h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'tout-decocher', onclick: () => cocherTous(false), disabled: !classe.eleves.length }, 'Tout décocher')
+      ),
+      h('p', { class: 'aide', style: 'margin:0 0 12px' }, 'Décochez les absents : ils restent dans la liste et ne participent pas au tirage.'),
+      eleves.length
+        ? h('ul', { class: 'liste-eleves' }, eleves.map((e) => {
+          const nbChef = classe.compteurChefs[e.id] || 0;
+          return h('li', { class: 'eleve' + (e.selectionne ? ' coche' : '') },
+            h('label', null,
+              h('input', { type: 'checkbox', checked: e.selectionne, 'data-cle': 'case-' + e.id, onchange: (ev) => basculerEleve(e.id, ev.target.checked) }),
+              h('span', { class: 'nom' }, e.nom),
+              e.selectionne ? null : h('span', { class: 'etat-absent' }, '(absent)')
+            ),
+            nbChef ? h('span', { class: 'badge-chef', title: 'Chef d\'équipe ' + pluriel(nbChef, 'fois', 'fois') }, icone('couronne'), h('span', { 'aria-hidden': 'true' }, '×' + nbChef), h('span', { class: 'sr' }, 'chef ' + pluriel(nbChef, 'fois', 'fois'))) : null,
+            h('button', { type: 'button', class: 'btn-retirer', 'data-cle': 'retirer-' + e.id, 'aria-label': 'Retirer ' + e.nom + ' de la liste', title: 'Retirer de la liste', onclick: () => retirerEleve(e.id) }, icone('croix'))
+          );
+        }))
+        : h('p', { class: 'aide' }, 'La liste est vide. Ajoutez les élèves ci-dessous.'),
+      h('div', { class: 'ajout' },
+        h('label', { for: 'ajout-eleves' }, 'Ajouter des élèves'),
+        h('div', { class: 'ajout-ligne' }, zoneAjout, h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'valider-ajout', onclick: validerAjout }, 'Ajouter')),
+        h('p', { class: 'aide', style: 'margin:0' }, 'Vous pouvez coller une liste entière : un prénom par ligne.')
+      )
+    );
+
+    // Répartition
+    const maxPourStepper = r.mode === 'nombre' ? Math.max(1, rep.maxEquipes || 1) : Math.max(2, coches.length || 2);
+    const valeur = r.mode === 'nombre' ? r.nombre : r.taille;
+    const minimum = r.mode === 'nombre' ? 1 : 2;
+    const saisieValeur = h('input', { type: 'number', id: 'valeur-repartition', 'data-cle': 'valeur-repartition', min: String(minimum), max: String(maxPourStepper), inputmode: 'numeric', onchange: (e) => changerReglage(r.mode, e.target.value) });
+    saisieValeur.value = String(valeur);
+
+    const panneauRepartition = h('section', { class: 'panneau', 'aria-labelledby': 'titre-repartition' },
+      etat.donnees && classe.tirage
+        ? h('div', { class: 'bandeau-info', role: 'status' },
+          h('p', null, 'Un tirage est en cours pour cette classe.'),
+          h('button', { type: 'button', class: 'btn btn-primaire btn-petit', 'data-cle': 'reprendre', onclick: reprendreTirage }, 'Reprendre le tirage'))
+        : null,
+      h('h2', { id: 'titre-repartition' }, 'Répartition'),
+      h('fieldset', { style: 'border:0;margin:0;padding:0' },
+        h('legend', { class: 'sr' }, 'Mode de répartition'),
+        h('div', { class: 'choix-segment' },
+          h('label', null, h('input', { type: 'radio', name: 'mode', value: 'taille', checked: r.mode === 'taille', 'data-cle': 'mode-taille', onchange: () => changerReglage('mode', 'taille') }), 'Taille des équipes'),
+          h('label', null, h('input', { type: 'radio', name: 'mode', value: 'nombre', checked: r.mode === 'nombre', 'data-cle': 'mode-nombre', onchange: () => changerReglage('mode', 'nombre') }), 'Nombre d\'équipes')
+        )
+      ),
+      h('div', { class: 'stepper' },
+        h('label', { class: 'libelle', for: 'valeur-repartition' }, r.mode === 'nombre' ? 'Nombre d\'équipes' : 'Nombre maximal d\'élèves par équipe'),
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'moins', 'aria-label': 'Diminuer', disabled: valeur <= minimum, onclick: () => changerReglage(r.mode, valeur - 1) }, '−'),
+        saisieValeur,
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'plus', 'aria-label': 'Augmenter', disabled: valeur >= maxPourStepper, onclick: () => changerReglage(r.mode, valeur + 1) }, '+')
+      ),
+      h('div', { class: 'apercu', 'aria-live': 'polite' },
+        rep.erreur
+          ? h('p', null, 'Cochez au moins deux élèves pour préparer les équipes.')
+          : [
+            h('p', null, pluriel(rep.nbEquipes, 'équipe') + ' : ' + rep.tailles.join(' · ') + ' élèves'),
+            rep.note ? h('p', { class: 'aide', style: 'font-weight:600' }, rep.note) : null,
+            avertissementRegles ? h('p', { class: 'message erreur' }, avertissementRegles) : null,
+            h('div', { class: 'barres', 'aria-hidden': 'true' }, rep.tailles.slice(0, 20).map((t, i) => h('div', { class: 'barre-equipe' }, Array.from({ length: Math.min(t, 12) }, () => h('span', { style: 'background:' + couleurEquipe(i) })))))
+          ]
+      ),
+      h('h3', null, 'Dos des cartes'),
+      h('fieldset', { style: 'border:0;margin:0;padding:0' },
+        h('legend', { class: 'sr' }, 'Dos des cartes'),
+        h('div', { class: 'choix-dos' }, Object.entries(DOS_CARTES).map(([cle, def]) =>
+          h('label', null,
+            h('input', { type: 'radio', name: 'dos', value: cle, checked: r.dos === cle, 'data-cle': 'dos-' + cle, onchange: () => changerReglage('dos', cle) }),
+            def.libelle,
+            h('span', { class: 'mini', 'aria-hidden': 'true' }, [0, 1, 2].map((i) => icone(cle + '-' + i)))
+          )))
+      ),
+      h('label', { class: 'case-option' },
+        h('input', { type: 'checkbox', checked: r.suggestions, 'data-cle': 'suggestions', onchange: (e) => changerReglage('suggestions', e.target.checked) }),
+        'Signaler les nouveaux binômes sur les cartes'
+      ),
+      h('h3', null, 'Déroulement'),
+      h('label', { for: 'delai', style: 'display:block;font-weight:650;margin-bottom:6px' }, 'Passage au chef suivant'),
+      (() => {
+        const choix = h('select', { id: 'delai', 'data-cle': 'delai', onchange: (e) => changerReglage('delai', e.target.value) },
+          DELAIS.map((d) => h('option', { value: String(d) }, d ? 'Automatique après ' + d + ' secondes' : 'Au toucher, avec le bouton « Chef suivant »')));
+        choix.value = String(r.delai);
+        return choix;
+      })(),
+      h('h3', null, 'Rôles dans les équipes'),
+      h('p', { class: 'aide', style: 'margin:0 0 4px' }, 'Attribués à la fin du tirage aux membres autres que le chef, en faisant tourner les rôles. Une petite équipe reçoit les premiers rôles cochés.'),
+      ROLES.map((role) => h('label', { class: 'case-option' },
+        h('input', { type: 'checkbox', checked: r.roles.includes(role.cle), 'data-cle': 'role-' + role.cle, onchange: (e) => changerReglage('roles', e.target.checked ? r.roles.concat(role.cle) : r.roles.filter((k) => k !== role.cle)) }),
+        role.libelle)),
+      h('div', { class: 'lancement' },
+        h('button', { type: 'button', class: 'btn btn-primaire btn-geant', 'data-cle': 'lancer', onclick: lancerSelection, 'aria-describedby': 'message-lancement' }, 'Lancer la sélection'),
+        h('p', { id: 'message-lancement', class: 'message ' + (etat.messagePreparation ? etat.messagePreparation.type : ''), role: etat.messagePreparation && etat.messagePreparation.type === 'erreur' ? 'alert' : 'status' },
+          etat.messagePreparation ? etat.messagePreparation.texte : '')
+      ),
+      classe.dernierResultat
+        ? h('div', null,
+          h('h3', null, 'Dernier tirage'),
+          h('div', { class: 'dernier' },
+            h('p', null, pluriel(classe.dernierResultat.equipes.length, 'équipe') + ' · ' + formaterDate(classe.dernierResultat.date)),
+            h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'voir-dernier', onclick: () => { etat.vue = 'resultat'; rendre(); window.scrollTo(0, 0); } }, 'Voir les équipes'),
+            h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'copier-dernier', onclick: () => copierEquipes(classe.dernierResultat) }, icone('copier'), 'Copier les équipes'),
+            VERSION_LOCALE ? h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'imprimer-dernier', onclick: imprimer }, icone('imprimer'), 'Imprimer') : null
+          ))
+        : null
+    );
+
+    return h('div', { class: 'preparation' }, alertes, panneauClasse, panneauEleves, panneauRepartition, panneauResumeComposition(classe), panneauSauvegarde(), panneauConfort());
+  }
+
+  function panneauConfort() {
+    const prefs = preferences();
+    return h('section', { class: 'panneau pleine-largeur', 'aria-labelledby': 'titre-confort' },
+      h('h2', { id: 'titre-confort' }, 'Affichage et son'),
+      h('div', { class: 'confort' },
+        VERSION_LOCALE
+          ? h('fieldset', { class: 'champ-theme' },
+            h('legend', null, 'Thème'),
+            h('div', { class: 'choix-segment trois' }, [['auto', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([valeur, libelle]) =>
+              h('label', null, h('input', { type: 'radio', name: 'theme', value: valeur, checked: prefs.theme === valeur, 'data-cle': 'theme-' + valeur, onchange: () => changerPreference('theme', valeur) }), libelle))),
+            h('p', { class: 'aide' }, 'Automatique suit le réglage de l\'appareil. Le thème sombre convient aux salles peu éclairées.'))
+          : h('p', { class: 'aide', style: 'margin:0' }, 'Le thème clair ou sombre suit celui de Claude.'),
+        h('div', null,
+          h('label', { class: 'case-option', style: 'margin-top:0' },
+            h('input', { type: 'checkbox', checked: prefs.son, 'data-cle': 'pref-son', onchange: (e) => changerPreference('son', e.target.checked) }),
+            'Sons pendant le tirage (cartes, chef, équipe complète)'),
+          h('label', { class: 'case-option' },
+            h('input', { type: 'checkbox', checked: prefs.modeTableau, 'data-cle': 'pref-tableau', onchange: (e) => changerPreference('modeTableau', e.target.checked) }),
+            'Mode tableau : pendant le tirage, regrouper les commandes secondaires dans « Plus »')),
+        blocInstallation()
+      )
+    );
+  }
+
+  function estInstallee() {
+    return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone);
+  }
+
+  // Installation (version en ligne uniquement : pas dans un fichier ouvert directement, ni dans la page Claude).
+  function blocInstallation() {
+    if (!VERSION_LOCALE || !/^https?:$/.test(window.location.protocol)) return null;
+    return h('div', { class: 'installation' },
+      h('h3', null, 'Installer l\'application'),
+      estInstallee()
+        ? h('p', { class: 'aide' }, 'L\'application est installée sur cet appareil : elle fonctionne aussi sans Internet.')
+        : [
+          etat.installation ? h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'installer', onclick: installer }, 'Installer sur cet appareil') : null,
+          h('p', { class: 'aide' }, 'Une fois installée, l\'application a sa propre icône et fonctionne sans Internet. Sur iPhone ou iPad : bouton Partager de Safari, puis « Sur l\'écran d\'accueil ». Sur ordinateur ou Android : bouton ci-dessus, ou icône d\'installation dans la barre d\'adresse.')
+        ]
+    );
+  }
+
+  function installer() {
+    const proposition = etat.installation;
+    if (!proposition) return;
+    proposition.prompt();
+    Promise.resolve(proposition.userChoice).finally(() => { etat.installation = null; rendre(); });
+  }
+
+  function ouvrirComposition() {
+    etat.vue = 'composition';
+    rendre();
+    window.scrollTo(0, 0);
+    const titre = document.getElementById('titre-composition');
+    if (titre) titre.focus({ preventScroll: true });
+  }
+
+  function panneauResumeComposition(classe) {
+    const regles = (classe.regles || []).length;
+    const etiquettes = classe.etiquettes || [];
+    const concernes = classe.eleves.filter((e) => (e.etiquettes || []).length).length;
+    return h('section', { class: 'panneau', 'aria-labelledby': 'titre-resume-composition' },
+      h('h2', { id: 'titre-resume-composition' }, 'Composition des équipes'),
+      h('p', { class: 'aide', style: 'margin:0 0 12px' }, 'Règles « toujours ensemble » ou « jamais ensemble », et étiquettes pour répartir certains profils entre les équipes.'),
+      h('ul', { class: 'resume-composition' },
+        h('li', null, regles ? pluriel(regles, 'règle de groupe', 'règles de groupe') : 'Aucune règle de groupe'),
+        h('li', null, etiquettes.length
+          ? pluriel(etiquettes.length, 'étiquette') + ' · ' + pluriel(concernes, 'élève concerné', 'élèves concernés') + (classe.reglages.equilibrer === false ? ' · répartition désactivée' : '')
+          : 'Aucune étiquette')),
+      h('button', { type: 'button', class: 'btn', 'data-cle': 'ouvrir-composition', onclick: ouvrirComposition }, 'Ouvrir la composition des équipes')
+    );
+  }
+
+  function vueComposition() {
+    const classe = classeActive();
+    return h('section', { class: 'composition', 'aria-labelledby': 'titre-composition' },
+      h('div', { class: 'resultat-tete' },
+        h('div', { class: 'titres' },
+          h('h2', { id: 'titre-composition', tabindex: '-1' }, 'Composition des équipes'),
+          h('p', null, classe.nom + ' · étiquettes et règles de groupe')
+        ),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'retour-composition', onclick: () => { etat.vue = 'preparation'; rendre(); window.scrollTo(0, 0); } }, 'Retour à la préparation'))
+      ),
+      h('div', { class: 'composition-grille' }, panneauEtiquettes(classe), panneauRegles(classe))
+    );
+  }
+
+  function panneauEtiquettes(classe) {
+    const etiquettes = classe.etiquettes || [];
+    const eleves = classe.eleves.slice().sort((a, b) => comparerNoms(a.nom, b.nom));
+    const saisie = h('input', { type: 'text', id: 'nouvelle-etiquette', 'data-cle': 'nouvelle-etiquette', maxlength: '24', autocomplete: 'off', placeholder: 'Ex. : Lecteur, Niveau 1, Bilingue' });
+    saisie.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ajouterEtiquette(saisie.value); } });
+    const msg = etat.messageEtiquettes;
+    const nombre = (x) => classe.eleves.filter((e) => e.selectionne && (e.etiquettes || []).includes(x.id)).length;
+    return h('section', { class: 'panneau', 'aria-labelledby': 'titre-etiquettes' },
+      h('h2', { id: 'titre-etiquettes' }, 'Étiquettes à répartir'),
+      h('p', { class: 'aide', style: 'margin:0 0 6px' }, 'Donnez une étiquette aux élèves à répartir entre les équipes : niveau, bons lecteurs, élèves bilingues… Pendant le tirage, les cartes placent discrètement ces élèves dans des équipes différentes, autant que les règles de groupe le permettent.'),
+      h('label', { class: 'case-option' },
+        h('input', { type: 'checkbox', checked: classe.reglages.equilibrer !== false, 'data-cle': 'equilibrer', onchange: (e) => changerReglage('equilibrer', e.target.checked) }),
+        'Répartir les étiquettes entre les équipes'),
+      h('div', { class: 'ajout-ligne', style: 'margin:12px 0 0' },
+        h('label', { for: 'nouvelle-etiquette', class: 'sr' }, 'Nouvelle étiquette'),
+        saisie,
+        h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'ajouter-etiquette', onclick: () => ajouterEtiquette(saisie.value), disabled: etiquettes.length >= ETIQUETTES_MAX }, 'Ajouter')),
+      h('p', { class: 'message ' + (msg ? msg.type : ''), role: msg && msg.type === 'erreur' ? 'alert' : 'status', style: 'margin:6px 0 10px' }, msg ? msg.texte : ''),
+      etiquettes.length
+        ? h('div', { class: 'tableau-defilant' },
+          h('table', { class: 'tableau tableau-etiquettes' },
+            h('thead', null, h('tr', null,
+              h('th', { scope: 'col' }, 'Élève'),
+              etiquettes.map((x) => h('th', { scope: 'col' }, h('span', { class: 'entete-etiquette' }, x.nom,
+                h('button', { type: 'button', class: 'btn-retirer', 'data-cle': 'suppr-etiquette-' + x.id, 'aria-label': 'Supprimer l\'étiquette ' + x.nom, title: 'Supprimer l\'étiquette', onclick: () => supprimerEtiquette(x.id) }, icone('croix'))))))),
+            h('tbody', null, eleves.map((e) => h('tr', { class: e.selectionne ? null : 'absent' },
+              h('th', { scope: 'row' }, e.nom, e.selectionne ? null : h('span', { class: 'etat-absent' }, ' (absent)')),
+              etiquettes.map((x) => h('td', null,
+                h('input', { type: 'checkbox', checked: (e.etiquettes || []).includes(x.id), 'data-cle': 'et-' + e.id + '-' + x.id, 'aria-label': x.nom + ' : ' + e.nom, onchange: (ev) => basculerEtiquette(e.id, x.id, ev.target.checked) })))))),
+            h('tfoot', null, h('tr', null,
+              h('th', { scope: 'row' }, 'Élèves cochés concernés'),
+              etiquettes.map((x) => h('td', null, String(nombre(x))))))
+          ))
+        : h('p', { class: 'aide' }, 'Aucune étiquette pour cette classe. Ajoutez-en une ci-dessus, puis cochez les élèves concernés.')
+    );
+  }
+
+  function panneauRegles(classe) {
+    const eleves = classe.eleves.slice().sort((x, y) => comparerNoms(x.nom, y.nom));
+    const coches = new Set(classe.eleves.filter((e) => e.selectionne).map((e) => e.id));
+    const b = etat.brouillonRegle;
+    const options = () => [h('option', { value: '' }, 'Choisir…')].concat(eleves.map((e) => h('option', { value: e.id }, e.nom)));
+    const selA = h('select', { id: 'regle-a', 'data-cle': 'regle-a', onchange: (ev) => { b.a = ev.target.value; } }, options());
+    const selType = h('select', { id: 'regle-type', 'data-cle': 'regle-type', onchange: (ev) => { b.type = ev.target.value; } },
+      h('option', { value: 'separer' }, 'jamais avec'),
+      h('option', { value: 'ensemble' }, 'toujours avec'));
+    const selB = h('select', { id: 'regle-b', 'data-cle': 'regle-b', onchange: (ev) => { b.b = ev.target.value; } }, options());
+    selA.value = eleves.some((e) => e.id === b.a) ? b.a : '';
+    selB.value = eleves.some((e) => e.id === b.b) ? b.b : '';
+    selType.value = b.type;
+    const regles = classe.regles || [];
+    const msg = etat.messageRegles;
+    return h('section', { class: 'panneau', 'aria-labelledby': 'titre-regles' },
+      h('h2', { id: 'titre-regles' }, 'Règles de groupe'),
+      h('p', { class: 'aide', style: 'margin:0 0 12px' }, 'Pendant le tirage, si une carte ne respecte pas une règle, elle révèle discrètement un autre élève. Personne ne voit la différence.'),
+      regles.length
+        ? h('ul', { class: 'liste-regles' }, regles.map((g) => {
+          const nomA = nomEleve(classe, g.a);
+          const nomB = nomEleve(classe, g.b);
+          const absents = [g.a, g.b].filter((id) => !coches.has(id)).map((id) => nomEleve(classe, id));
+          const detail = (g.type === 'ensemble' ? 'toujours ensemble' : 'jamais ensemble') +
+            (absents.length ? ' · inactive, ' + absents.join(' et ') + (absents.length > 1 ? ' sont absents' : ' est absent(e)') : '');
+          return h('li', { class: 'regle ' + g.type + (absents.length ? ' inactive' : '') },
+            icone(g.type),
+            h('span', { class: 'texte' }, nomA + ' et ' + nomB, h('small', null, detail)),
+            h('button', { type: 'button', class: 'btn-retirer', 'data-cle': 'suppr-regle-' + g.id, 'aria-label': 'Supprimer la règle ' + nomA + ' et ' + nomB, title: 'Supprimer la règle', onclick: () => supprimerRegle(g.id) }, icone('croix'))
+          );
+        }))
+        : h('p', { class: 'aide', style: 'margin:0 0 12px' }, 'Aucune règle pour cette classe.'),
+      h('div', { class: 'form-regle' },
+        h('label', null, 'Premier élève', selA),
+        h('label', null, 'Règle', selType),
+        h('label', null, 'Second élève', selB),
+        h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'ajouter-regle', onclick: ajouterRegle, disabled: eleves.length < 2 }, 'Ajouter la règle')
+      ),
+      h('p', { class: 'message ' + (msg ? msg.type : ''), role: msg && msg.type === 'erreur' ? 'alert' : 'status' }, msg ? msg.texte : '')
+    );
+  }
+
+  function panneauSauvegarde() {
+    return h('section', { class: 'panneau', 'aria-labelledby': 'titre-sauvegarde' },
+      h('h2', { id: 'titre-sauvegarde' }, 'Sauvegarde'),
+      h('p', { class: 'note-stockage' }, 'Les classes, les règles et les historiques restent uniquement dans ce navigateur, sur cet appareil : aucun nom n\'est envoyé sur Internet. Effacer les données de navigation peut les supprimer.'),
+      h('div', { class: 'actions-sauvegarde' },
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'copier-sauvegarde', onclick: copierSauvegarde }, icone('copier'), 'Copier la sauvegarde'),
+        VERSION_LOCALE ? h('button', { type: 'button', class: 'btn', 'data-cle': 'telecharger-sauvegarde', onclick: telechargerSauvegarde }, icone('telecharger'), 'Télécharger le fichier') : null,
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'importer-sauvegarde', onclick: importerSauvegarde }, icone('importer'), 'Importer une sauvegarde')
+      ),
+      h('p', { class: 'aide' }, 'Pour retrouver vos classes sur un autre appareil : copiez la sauvegarde, envoyez-la-vous (courriel, note), puis importez-la sur l\'autre appareil.')
+    );
+  }
+
+  /* ---------- Tirage ---------- */
+  function rendreTirage(vue) {
+    const classe = classeActive();
+    const t = classe.tirage;
+    let scene = vue.querySelector('.scene');
+    if (!scene || scene.dataset.tirage !== t.id) {
+      scene = h('section', { class: 'scene', 'aria-label': 'Tirage des équipes', dataset: { tirage: t.id } },
+        h('div', { class: 'barre-scene', id: 'barre-scene' }),
+        h('div', { class: 'bandeau-chef', id: 'bandeau-chef' }),
+        h('div', { class: 'grille', id: 'grille', role: 'group', 'aria-label': 'Cartes cachées' }),
+        h('div', { id: 'zone-panneau' }),
+        h('div', { class: 'surcouche', id: 'surcouche', hidden: true })
+      );
+      vue.replaceChildren(scene);
+      if (window.ResizeObserver) new ResizeObserver(ajusterGrille).observe(scene.querySelector('#grille'));
+    }
+    const couleur = couleurEquipe(t.courante);
+    scene.style.setProperty('--couleur-equipe', couleur);
+    const equipe = t.equipes[t.courante];
+    const restant = t.tailles[t.courante] - equipe.membres.length;
+    const bloque = !!etat.annonceChef || t.phase !== 'choix';
+
+    // Barre d'outils ; en mode tableau, les commandes secondaires passent dans « Plus ».
+    const prefs = preferences();
+    const roulette = !!(etat.annonceChef && etat.annonceChef.phase === 'roulette');
+    const fermerMenuPuis = (action) => () => { etat.menuOuvert = false; action(); };
+    const boutonAnnuler = h('button', { type: 'button', class: 'btn', 'data-cle': 'annuler', onclick: annulerDernierChoix, disabled: !t.choix.length || !!etat.annonceChef, 'aria-label': 'Annuler le dernier choix', title: 'Annuler le dernier choix' }, icone('annuler'), h('span', { class: 'texte-long' }, 'Annuler le dernier choix'));
+    const boutonEquipes = h('button', { type: 'button', class: 'btn', 'data-cle': 'voir-equipes', 'aria-pressed': etat.equipesVisibles ? 'true' : 'false', 'aria-label': etat.equipesVisibles ? 'Masquer les équipes' : 'Afficher les équipes', onclick: fermerMenuPuis(() => { etat.equipesVisibles = !etat.equipesVisibles; rendre(); }) }, icone('groupes'), h('span', { class: 'texte-long' }, etat.equipesVisibles ? 'Masquer les équipes' : 'Afficher les équipes'));
+    const boutonRetard = h('button', { type: 'button', class: 'btn', 'data-cle': 'retardataire', onclick: fermerMenuPuis(ajouterRetardataire), disabled: roulette, 'aria-label': 'Ajouter un élève en retard', title: 'Ajouter un élève en retard' }, icone('retard'), h('span', { class: 'texte-long' }, 'Élève en retard'));
+    const boutonSon = h('button', { type: 'button', class: 'btn', 'data-cle': 'son', 'aria-pressed': prefs.son ? 'true' : 'false', 'aria-label': prefs.son ? 'Couper le son' : 'Activer le son', title: prefs.son ? 'Couper le son' : 'Activer le son', onclick: fermerMenuPuis(() => changerPreference('son', !prefs.son)) }, icone(prefs.son ? 'son' : 'muet'), h('span', { class: 'texte-long' }, prefs.son ? 'Son activé' : 'Son coupé'));
+    const boutonArreter = h('button', { type: 'button', class: 'btn btn-danger', 'data-cle': 'arreter', onclick: fermerMenuPuis(arreterTirage), 'aria-label': 'Arrêter le tirage' }, icone('stop'), h('span', { class: 'texte-long' }, 'Arrêter'));
+    const progression = h('div', { class: 'progression' },
+      icone('logo', 'logo'),
+      h('div', null, 'Équipe ' + (t.courante + 1) + ' sur ' + t.tailles.length, h('small', null, classe.nom + ' · ' + pluriel(elevesLibres(t).length, 'élève') + ' à répartir'))
+    );
+    const commandes = prefs.modeTableau
+      ? [boutonAnnuler, boutonPleinEcran(), h('div', { class: 'menu-plus' },
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'menu-plus', 'aria-expanded': etat.menuOuvert ? 'true' : 'false', 'aria-controls': 'menu-tirage', 'aria-label': 'Plus de commandes', onclick: () => { etat.menuOuvert = !etat.menuOuvert; rendre(); if (etat.menuOuvert) { const premier = document.querySelector('#menu-tirage button'); if (premier) premier.focus(); } } }, icone('plus'), h('span', { class: 'texte-long' }, 'Plus')),
+        etat.menuOuvert
+          ? h('div', { class: 'menu-liste', id: 'menu-tirage' }, boutonEquipes, boutonRetard, boutonSon,
+            h('button', { type: 'button', class: 'btn', 'data-cle': 'quitter-mode-tableau', onclick: fermerMenuPuis(() => changerPreference('modeTableau', false)) }, icone('groupes'), h('span', { class: 'texte-long' }, 'Afficher toutes les commandes')),
+            boutonArreter)
+          : null)]
+      : [boutonAnnuler, boutonEquipes, boutonRetard, boutonSon, boutonPleinEcran(), boutonArreter];
+    scene.querySelector('#barre-scene').replaceChildren(progression, ...commandes);
+
+    // Chef et équipe en cours
+    const sugg = cartesSuggerees(classe);
+    scene.querySelector('#bandeau-chef').replaceChildren(
+      h('div', { class: 'chef-bloc' },
+        icone('couronne', 'couronne'),
+        h('div', null, h('div', { class: 'titre' }, 'Chef · ' + t.nomsEquipes[t.courante]), h('div', { class: 'nom-chef' }, nomEleve(classe, equipe.chef)))
+      ),
+      t.phase === 'choix' && equipe.membres.length === 1 && !etat.annonceChef
+        ? h('button', { type: 'button', class: 'btn btn-petit', 'data-cle': 'changer-chef', onclick: choisirChefManuellement }, 'Changer de chef')
+        : '',
+      h('div', { class: 'equipe-en-cours', 'aria-label': 'Membres de l\'équipe en cours' },
+        equipe.membres.slice(1).map((id) => h('span', { class: 'pastille' }, nomEleve(classe, id))),
+        Array.from({ length: Math.max(0, restant) }, () => h('span', { class: 'pastille vide', 'aria-hidden': 'true' }, '?'))
+      ),
+      h('p', { class: 'consigne' },
+        t.phase === 'complete' ? 'Équipe complète !' : (restant > 1 ? 'Choisis encore ' + restant + ' cartes' : 'Choisis encore 1 carte'),
+        sugg.size ? h('span', { class: 'legende', style: 'margin-left:14px' }, h('span', { class: 'etoile' }, icone('etincelle')), 'nouveaux binômes') : null
+      )
+    );
+
+    // Cartes
+    const grille = scene.querySelector('#grille');
+    grille.dataset.dos = t.dos;
+    const cleGrille = t.id + '-' + t.courante + '-' + (t.cartesVersion || 0) + '-' + t.cartes.length;
+    if (grille.dataset.cle !== cleGrille) {
+      grille.replaceChildren(...t.cartes.map((c, i) => creerCarte(t, i)));
+      grille.dataset.cle = cleGrille;
+      window.requestAnimationFrame(ajusterGrille);
+    }
+    t.cartes.forEach((c, i) => {
+      const b = grille.children[i];
+      if (!b) return;
+      b.classList.toggle('retournee', c.retournee);
+      b.classList.toggle('suggeree', !c.retournee && sugg.has(i));
+      b.disabled = c.retournee;
+      b.querySelector('.nom-carte').textContent = c.retournee ? nomEleve(classe, c.eleve) : '';
+      b.querySelector('.equipe-carte').textContent = c.retournee ? 'Équipe ' + (t.courante + 1) : '';
+      b.setAttribute('aria-label', c.retournee
+        ? 'Carte ' + (i + 1) + ' : ' + nomEleve(classe, c.eleve) + ', équipe ' + (t.courante + 1)
+        : 'Carte cachée ' + (i + 1) + (sugg.has(i) ? ', nouveau binôme' : ''));
+    });
+    if (bloque) grille.setAttribute('inert', ''); else grille.removeAttribute('inert');
+
+    // Équipes formées
+    scene.querySelector('#zone-panneau').replaceChildren(etat.equipesVisibles ? panneauEquipes(classe) : '');
+
+    // Surcouche (annonce du chef ou équipe complète)
+    const surcouche = scene.querySelector('#surcouche');
+    let contenu = null;
+    if (etat.annonceChef) contenu = boiteAnnonceChef();
+    else if (t.phase === 'complete' && etat.transition) contenu = boiteEquipeComplete(classe);
+    if (contenu) {
+      surcouche.replaceChildren(contenu);
+      surcouche.hidden = false;
+    } else {
+      surcouche.replaceChildren();
+      surcouche.hidden = true;
+    }
+  }
+
+  function creerCarte(t, i) {
+    const illustration = t.dos + '-' + ((i + t.courante * 2) % NB_ILLUSTRATIONS);
+    return h('button', { type: 'button', class: 'carte', 'data-index': String(i), 'data-cle': 'carte-' + t.courante + '-' + i, onclick: () => choisirCarte(i) },
+      h('span', { class: 'carte-interieur' },
+        h('span', { class: 'face dos' },
+          h('span', { class: 'illus' }, icone(illustration)),
+          h('span', { class: 'marque-suggestion' }, icone('etincelle'))
+        ),
+        h('span', { class: 'face recto' },
+          h('span', { class: 'nom-carte' }),
+          h('span', { class: 'equipe-carte' })
+        )
+      )
+    );
+  }
+
+  function panneauEquipes(classe) {
+    const t = classe.tirage;
+    return h('aside', { class: 'panneau-equipes', 'aria-label': 'Équipes formées' },
+      h('div', { class: 'tete' },
+        h('h2', null, 'Équipes'),
+        h('button', { type: 'button', class: 'btn btn-icone', 'data-cle': 'fermer-panneau', 'aria-label': 'Masquer les équipes', onclick: () => { etat.equipesVisibles = false; rendre(); } }, icone('croix'))
+      ),
+      t.equipes.map((e, i) => h('div', { class: 'mini-equipe', style: '--couleur-equipe:' + couleurEquipe(i) },
+        h('h3', null, 'Équipe ' + (i + 1) + ' · ' + t.nomsEquipes[i], i === t.courante && t.phase === 'choix' ? h('span', { class: 'etiquette-encours' }, 'en cours') : null),
+        h('ul', null, e.membres.map((id, j) => h('li', null, j === 0 ? [icone('couronne'), h('span', { class: 'sr' }, 'Chef : ')] : null, nomEleve(classe, id))))
+      )),
+      t.equipes.length < t.tailles.length
+        ? h('p', { class: 'aide' }, pluriel(t.tailles.length - t.equipes.length, 'équipe') + ' à venir.')
+        : null
+    );
+  }
+
+  function boiteAnnonceChef() {
+    const a = etat.annonceChef;
+    const t = classeActive().tirage;
+    if (a.phase === 'roulette') {
+      return h('div', { class: 'boite-annonce', role: 'status' },
+        h('p', { class: 'surtitre' }, 'Équipe ' + (t.courante + 1) + ' · Qui sera chef ?'),
+        icone('couronne', 'couronne-geante'),
+        h('p', { class: 'nom-geant roulette', id: 'nom-roulette', 'aria-hidden': 'true' }, a.nom)
+      );
+    }
+    return h('div', { class: 'boite-annonce', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'nom-chef-annonce' },
+      h('p', { class: 'surtitre' }, 'Équipe ' + (t.courante + 1) + ' · ' + t.nomsEquipes[t.courante]),
+      icone('couronne', 'couronne-geante'),
+      h('p', { class: 'nom-geant', id: 'nom-chef-annonce' }, a.nom),
+      h('p', null, 'est chef d\'équipe ! Choisis ' + pluriel(t.tailles[t.courante] - 1, 'carte') + '.'),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'autre-chef', onclick: choisirChefManuellement }, 'Choisir un autre chef'),
+        h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'c-est-parti', onclick: fermerAnnonceChef }, 'C\'est parti !'))
+    );
+  }
+
+  function boiteEquipeComplete(classe) {
+    const t = classe.tirage;
+    const equipe = t.equipes[t.courante];
+    const derniere = t.equipes.length >= t.tailles.length;
+    return h('div', { class: 'boite-annonce', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titre-complete' },
+      h('p', { class: 'surtitre' }, 'Équipe ' + (t.courante + 1) + ' · ' + t.nomsEquipes[t.courante]),
+      h('p', { class: 'nom-geant', id: 'titre-complete', style: 'font-size:clamp(1.8rem,5vw,3rem)' }, 'Équipe complète !'),
+      h('div', { class: 'pastilles' }, equipe.membres.map((id, j) => h('span', { class: 'pastille' }, j === 0 ? [icone('couronne'), h('span', { class: 'sr' }, 'Chef : ')] : null, nomEleve(classe, id)))),
+      etat.transition.reste
+        ? h('p', null, derniere ? 'Résultat final dans ' : 'Le chef suivant va être désigné dans ', h('strong', { id: 'compte-a-rebours' }, String(etat.transition.reste)), ' s')
+        : h('p', null, derniere ? 'Touchez « Voir les équipes » pour afficher le résultat.' : 'Touchez « Chef suivant » quand tout le monde est prêt.'),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'annuler-surcouche', onclick: annulerDernierChoix }, icone('annuler'), 'Annuler le dernier choix'),
+        h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'continuer', onclick: poursuivre }, derniere ? 'Voir les équipes' : 'Chef suivant', icone('suivant'))
+      )
+    );
+  }
+
+  // Calcule la plus grande taille de carte qui tient dans la zone visible.
+  function ajusterGrille() {
+    const grille = document.getElementById('grille');
+    if (!grille) return;
+    const n = grille.children.length;
+    if (!n) return;
+    const style = getComputedStyle(grille);
+    const largeur = grille.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const hauteur = grille.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const ecart = largeur < 500 ? 8 : 14;
+    let meilleure = 0;
+    for (let colonnes = 1; colonnes <= n; colonnes++) {
+      const lignes = Math.ceil(n / colonnes);
+      const l = (largeur - ecart * (colonnes - 1)) / colonnes;
+      const hMax = (hauteur - ecart * (lignes - 1)) / lignes;
+      const taille = Math.min(l, hMax * 0.8);
+      if (taille > meilleure) meilleure = taille;
+    }
+    const taille = Math.max(largeur < 500 ? 78 : 96, Math.min(230, Math.floor(meilleure)));
+    grille.style.setProperty('--largeur-carte', taille + 'px');
+    grille.style.setProperty('--ecart', ecart + 'px');
+  }
+
+  /* ---------- Résultat ---------- */
+  function vueResultat() {
+    const classe = classeActive();
+    const res = classe.dernierResultat;
+    const c = etat.correction;
+    const corrigeable = res.equipes.every((e) => e.chefId && Array.isArray(e.membresIds));
+    const nonRespectees = c ? reglesNonRespectees(classe, c.equipes.map((places) => places.map((x) => x.id))) : [];
+    const actions = c
+      ? [
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'annuler-correction', onclick: annulerCorrection }, 'Annuler'),
+        h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'valider-correction', onclick: validerCorrection }, 'Valider les changements')
+      ]
+      : [
+        h('button', { type: 'button', class: 'btn', 'data-cle': 'copier-equipes', onclick: () => copierEquipes(res) }, icone('copier'), 'Copier les équipes'),
+        corrigeable ? h('button', { type: 'button', class: 'btn', 'data-cle': 'corriger', onclick: commencerCorrection }, icone('echanger'), 'Corriger les équipes') : null,
+        VERSION_LOCALE ? h('button', { type: 'button', class: 'btn', 'data-cle': 'imprimer', onclick: imprimer }, icone('imprimer'), 'Imprimer') : null,
+        h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'nouveau-tirage', onclick: nouveauTirage }, icone('rejouer'), 'Nouveau tirage')
+      ];
+    const ligneMembre = (texte, role) => h('li', null, texte, role ? h('small', { class: 'role' }, role) : null);
+    return h('section', { class: 'resultat', 'aria-labelledby': 'titre-resultat' },
+      h('div', { class: 'resultat-tete' },
+        h('div', { class: 'titres' },
+          h('h2', { id: 'titre-resultat', tabindex: '-1' }, c ? 'Corriger les équipes' : 'Les équipes sont prêtes !'),
+          h('p', null, res.classe + ' · ' + formaterDate(res.date) + (res.corrige ? ' · corrigé' : ''))
+        ),
+        h('div', { class: 'actions' }, actions)
+      ),
+      c ? h('div', { class: 'bandeau-info', role: 'status' }, h('p', null, c.selection
+        ? 'Touchez l\'élève à échanger avec ' + c.equipes[c.selection.e][c.selection.p].nom + ', ou touchez-le de nouveau pour annuler.'
+        : 'Touchez un élève, puis un autre, pour les échanger. L\'élève placé à côté de la couronne devient chef. Les rôles restent à leur place.')) : null,
+      nonRespectees.length ? h('div', { class: 'alerte-stockage', role: 'alert', style: 'margin-bottom:14px;display:grid;gap:4px' }, nonRespectees.map((g) =>
+        h('p', { style: 'margin:0' }, nomEleve(classe, g.a) + ' et ' + nomEleve(classe, g.b) + (g.type === 'separer'
+          ? ' sont ensemble malgré la règle « jamais ensemble ».'
+          : ' sont séparés malgré la règle « toujours ensemble ».')))) : null,
+      h('div', { class: 'equipes-grille' }, res.equipes.map((e, i) =>
+        h('article', { class: 'carte-equipe', style: '--couleur-equipe:' + couleurEquipe(i), 'aria-labelledby': 'equipe-' + i },
+          h('header', null, h('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1)), h('h3', { id: 'equipe-' + i }, h('span', { class: 'sr' }, 'Équipe ' + (i + 1) + ' : '), e.nom)),
+          resumeEtiquettes(classe, c ? c.equipes[i].map((x) => x.id) : (e.chefId ? [e.chefId].concat(e.membresIds || []) : [])),
+          h('ul', null, c
+            ? c.equipes[i].map((personne, p) => {
+              const role = p === 0 ? '' : roleDe(e, p - 1);
+              const choisi = !!(c.selection && c.selection.e === i && c.selection.p === p);
+              return h('li', { class: p === 0 ? 'chef' : null },
+                h('button', { type: 'button', class: 'place', 'data-cle': 'place-' + i + '-' + p, 'aria-pressed': choisi ? 'true' : 'false', onclick: () => toucherPlace(i, p) },
+                  p === 0 ? icone('couronne') : null,
+                  h('span', null, personne.nom),
+                  p === 0 ? h('small', null, 'Chef') : (role ? h('small', { class: 'role' }, role) : null),
+                  choisi ? h('span', { class: 'sr' }, ' (sélectionné)') : null));
+            })
+            : [
+              h('li', { class: 'chef' }, icone('couronne'), h('span', null, e.chef), h('small', null, 'Chef')),
+              e.membres.map((m, j) => ligneMembre(m, roleDe(e, j)))
+            ])
+        )))
+    );
+  }
+
+  /* ---------- Historique ---------- */
+  function matriceBinomes(classe) {
+    const eleves = classe.eleves.slice().sort((a, b) => comparerNoms(a.nom, b.nom));
+    if (eleves.length < 2) return '';
+    const max = Math.max(1, ...Object.values(classe.compteurBinomes));
+    return h('section', { class: 'panneau', 'aria-labelledby': 'titre-h-matrice', style: 'margin-bottom:20px' },
+      h('h3', { id: 'titre-h-matrice' }, 'Qui a déjà travaillé avec qui'),
+      h('p', { class: 'aide', style: 'margin:0' }, 'Chaque case indique combien de fois deux élèves ont été dans la même équipe. Une case vide signale une association qui n\'a encore jamais eu lieu.'),
+      h('div', { class: 'tableau-defilant' },
+        h('table', { class: 'matrice' },
+          h('thead', null, h('tr', null,
+            h('th', { scope: 'col', class: 'coin' }, h('span', { class: 'sr' }, 'Élève')),
+            eleves.map((e) => h('th', { scope: 'col' }, h('span', { class: 'vertical' }, e.nom))))),
+          h('tbody', null, eleves.map((a) => h('tr', null,
+            h('th', { scope: 'row' }, a.nom),
+            eleves.map((b) => {
+              if (a.id === b.id) return h('td', { class: 'diagonale' }, h('span', { class: 'sr' }, '—'));
+              const n = nbBinome(classe, a.id, b.id);
+              return h('td', {
+                class: n ? null : 'jamais',
+                style: n ? '--intensite:' + Math.round(12 + 38 * n / max) + '%' : null,
+                title: a.nom + ' et ' + b.nom + ' : ' + (n ? 'ensemble ' + pluriel(n, 'fois', 'fois') : 'jamais ensemble')
+              }, n ? String(n) : h('span', { class: 'sr' }, 'jamais'));
+            }))))
+        ))
+    );
+  }
+
+  function vueHistorique() {
+    const classe = classeActive();
+    const eleves = classe.eleves.slice().sort((a, b) => comparerNoms(a.nom, b.nom));
+    const compteurRoles = classe.compteurRoles || {};
+    const rolesVus = ROLES.filter((r) => Object.keys(compteurRoles[r.cle] || {}).length || (classe.reglages.roles || []).includes(r.cle));
+    const existe = new Set(classe.eleves.map((e) => e.id));
+    const paires = Object.entries(classe.compteurBinomes)
+      .map(([cle, n]) => { const [a, b] = cle.split('|'); return { a, b, n }; })
+      .filter((x) => existe.has(x.a) && existe.has(x.b))
+      .sort((x, y) => (y.n - x.n) || comparerNoms(nomEleve(classe, x.a), nomEleve(classe, y.a)))
+      .slice(0, 12);
+    const tirages = (classe.historiqueTirages && classe.historiqueTirages.length)
+      ? classe.historiqueTirages
+      : (classe.dernierResultat ? [classe.dernierResultat] : []);
+    const cellule = (n) => h('td', { class: n ? null : 'zero' }, String(n));
+    return h('section', { class: 'historique', 'aria-labelledby': 'titre-historique' },
+      h('div', { class: 'resultat-tete' },
+        h('div', { class: 'titres' },
+          h('h2', { id: 'titre-historique', tabindex: '-1' }, 'Historique de « ' + classe.nom + ' »'),
+          h('p', null, pluriel(classe.nbTirages || 0, 'tirage terminé', 'tirages terminés'))
+        ),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn btn-primaire', 'data-cle': 'retour-historique', onclick: () => { etat.vue = 'preparation'; rendre(); window.scrollTo(0, 0); } }, 'Retour à la préparation'))
+      ),
+      h('div', { class: 'historique-grille' },
+        h('section', { class: 'panneau', 'aria-labelledby': 'titre-h-chefs' },
+          h('h3', { id: 'titre-h-chefs' }, 'Chefs et rôles'),
+          h('p', { class: 'aide', style: 'margin:0' }, 'Nombre de fois où chaque élève a tenu chaque responsabilité. Au prochain tirage, les plus petits nombres passent en priorité.'),
+          h('div', { class: 'tableau-defilant' },
+            h('table', { class: 'tableau' },
+              h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Élève'), h('th', { scope: 'col' }, 'Chef'), rolesVus.map((r) => h('th', { scope: 'col' }, r.libelle)))),
+              h('tbody', null, eleves.map((e) => h('tr', null,
+                h('th', { scope: 'row' }, e.nom),
+                cellule(classe.compteurChefs[e.id] || 0),
+                rolesVus.map((r) => cellule((compteurRoles[r.cle] || {})[e.id] || 0)))))
+            ))
+        ),
+        h('section', { class: 'panneau', 'aria-labelledby': 'titre-h-binomes' },
+          h('h3', { id: 'titre-h-binomes' }, 'Binômes les plus fréquents'),
+          h('p', { class: 'aide', style: 'margin:0' }, 'Les étoiles du tirage aident à varier ces associations.'),
+          paires.length
+            ? h('ul', { class: 'liste-paires' }, paires.map((x) => h('li', null,
+              h('span', null, nomEleve(classe, x.a) + ' et ' + nomEleve(classe, x.b)),
+              h('span', { class: 'compte' }, 'ensemble ' + pluriel(x.n, 'fois', 'fois')))))
+            : h('p', { class: 'aide' }, 'Aucun binôme enregistré pour l\'instant.')
+        )
+      ),
+      matriceBinomes(classe),
+      h('section', { class: 'panneau', 'aria-labelledby': 'titre-h-tirages' },
+        h('h3', { id: 'titre-h-tirages' }, 'Derniers tirages'),
+        tirages.length
+          ? tirages.map((res, k) => h('details', { class: 'tirage-passe', open: k === 0 },
+            h('summary', null, formaterDate(res.date) + ' · ' + pluriel(res.equipes.length, 'équipe') + (res.corrige ? ' · corrigé' : '')),
+            h('ul', null, res.equipes.map((e, i) => h('li', null,
+              h('strong', null, 'Équipe ' + (i + 1) + ' · ' + e.nom + ' : '),
+              e.chef + ' (chef)' + (e.membres.length ? ', ' + e.membres.map((m, j) => m + (roleDe(e, j) ? ' (' + roleDe(e, j) + ')' : '')).join(', ') : ''))))))
+          : h('p', { class: 'aide' }, 'Aucun tirage terminé pour cette classe.')
+      )
+    );
+  }
+
+  /* ---------- Impression ---------- */
+  function rendreImpression() {
+    const zone = document.getElementById('impression');
+    const res = classeActive().dernierResultat;
+    if (!res) { zone.replaceChildren(); return; }
+    zone.replaceChildren(
+      h('h1', null, 'Les équipes · ' + res.classe),
+      h('p', { class: 'sous-titre' }, 'Tirage du ' + formaterDate(res.date) + ' · la couronne indique le chef d\'équipe'),
+      h('div', { class: 'imp-grille' }, res.equipes.map((e, i) =>
+        h('section', { class: 'imp-equipe' },
+          h('h2', null, 'Équipe ' + (i + 1) + ' · ' + e.nom),
+          h('ul', null,
+            h('li', { class: 'chef' }, icone('couronne'), e.chef + ' (chef d\'équipe)'),
+            e.membres.map((m, j) => h('li', null, m, roleDe(e, j) ? ' · ' + roleDe(e, j) : ''))
+          )
+        )))
+    );
+  }
+
+  function imprimer() {
+    rendreImpression();
+    try { window.print(); } catch (e) { /* impression indisponible dans cette vue */ }
+  }
+
+  /* =====================================================================
+     Démarrage
+     ===================================================================== */
+  function demarrer() {
+    charger();
+    appliquerTheme();
+    // Application installable et utilisable hors ligne (version en ligne uniquement).
+    if (VERSION_LOCALE && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname))) {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne indisponible */ });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      etat.installation = e;
+      if (etat.vue === 'preparation') rendre();
+    });
+    window.addEventListener('appinstalled', () => {
+      etat.installation = null;
+      afficherToast('Application installée.');
+    });
+    // Les navigateurs n'autorisent le son qu'après une action : on le prépare au premier geste.
+    ['pointerdown', 'keydown'].forEach((type) => document.addEventListener(type, () => Son.preparer(), true));
+    document.addEventListener('click', (e) => {
+      if (etat.menuOuvert && !e.target.closest('.menu-plus')) { etat.menuOuvert = false; rendre(); }
+    });
+    const classe = classeActive();
+    if (classe.tirage) etat.vue = 'tirage';
+    rendre();
+    if (classe.tirage && classe.tirage.phase === 'complete') lancerTransition();
+
+    document.addEventListener('fullscreenchange', majPleinEcran);
+    document.addEventListener('webkitfullscreenchange', majPleinEcran);
+    window.addEventListener('resize', () => window.requestAnimationFrame(ajusterGrille));
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('modale-racine').children.length) return;
+      if (e.key === 'Escape' && etat.menuOuvert) {
+        etat.menuOuvert = false;
+        rendre();
+        const bouton = document.querySelector('[data-cle="menu-plus"]');
+        if (bouton) bouton.focus();
+        return;
+      }
+      if (e.key === 'Escape' && document.body.classList.contains('immersif')) { quitterImmersif(); return; }
+      if (etat.vue === 'tirage' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); annulerDernierChoix(); }
+    });
+    // Une autre fenêtre du même navigateur a modifié les listes : on recharge.
+    window.addEventListener('storage', (e) => {
+      if (e.key !== CLE_STOCKAGE || !e.newValue || etat.vue === 'tirage') return;
+      try {
+        const d = normaliser(JSON.parse(e.newValue));
+        if (d) { etat.donnees = d; rendre(); }
+      } catch (err) { /* ignoré */ }
+    });
+  }
+
+  // Fonctions pures exposées pour la vérification (aucune donnée n'est envoyée).
+  window.ChefsEquipe = window.ChefsLogique;
+
+  demarrer();
+})();
+</script>
+</body>
+</html>
