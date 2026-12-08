@@ -1,8 +1,33 @@
 # CreaTeams
 
-CreaTeams est une application web pour former des équipes au hasard devant la classe : l'outil désigne un chef d'équipe, qui choisit des cartes face cachée pour découvrir ses coéquipiers.
+**Des équipes au hasard, choisies carte par carte.**
 
-Tout tient dans un seul fichier, `index.html` (HTML, CSS et JavaScript, sans dépendance ni connexion réseau). Les illustrations (cinq dos de cartes : animaux, objets, espace, saisons, formes) sont des dessins SVG originaux intégrés au fichier. Les sons sont synthétisés par le navigateur : aucun fichier audio.
+CreaTeams forme des équipes devant la classe, sur un tableau interactif, un ordinateur ou une tablette. L'outil désigne un chef d'équipe, qui choisit des cartes face cachée pour découvrir ses coéquipiers. Le hasard reste visible et accepté, et le tirage devient un petit moment de suspense partagé.
+
+👉 **Essayer l'application : https://pivertice.github.io/CreaTeams/**
+
+Gratuit, sans compte, sans publicité. Aucune donnée ne quitte l'appareil : les listes d'élèves restent dans le navigateur.
+
+| Le chef est désigné | Il découvre ses coéquipiers | Les équipes sont prêtes |
+| --- | --- | --- |
+| ![Désignation du chef d'équipe](captures/chef.jpg) | ![Cartes retournées une à une](captures/cartes.jpg) | ![Équipes terminées](captures/equipes.jpg) |
+
+## Fonctions principales
+
+- **Plusieurs classes**, avec les absents décochés en un geste.
+- **Deux façons de répartir** : par taille d'équipe ou par nombre d'équipes, toujours équilibrées (jamais plus d'un élève d'écart).
+- **Des chefs qui tournent** : l'outil privilégie les élèves qui ont été chefs le moins souvent. On peut aussi choisir le chef à la main.
+- **Des équipes qui se renouvellent** : des repères discrets signalent les cartes qui évitent de reformer les mêmes binômes, et un tableau « qui a travaillé avec qui » aide à varier les groupes.
+- **Composition des équipes** : des règles (« toujours ensemble », « jamais ensemble ») et des étiquettes pour équilibrer les profils, respectées discrètement pendant le tirage.
+- **Rôles tournants** (secrétaire, porte-parole, gardien du temps…) attribués aux membres.
+- **Dans le feu de l'action** : annuler le dernier choix, ajouter un élève en retard, corriger les équipes à la fin (avec une animation d'échange).
+- **Pour la classe** : plein écran et mode immersif sur iPhone, mode tableau, sons, cinq dos de cartes, thème sombre.
+- **Après le tirage** : copier ou imprimer les équipes, historique des tirages, sauvegarde et restauration des données.
+- **Application installable**, qui fonctionne ensuite sans Internet.
+
+## Comment c'est fait
+
+Tout tient dans un seul fichier, `index.html` (HTML, CSS et JavaScript), sans dépendance ni connexion réseau. Les illustrations des cartes sont des dessins SVG originaux intégrés au fichier. Les sons sont synthétisés par le navigateur : aucun fichier audio. La logique du tirage est vérifiée par des tests automatiques avant chaque publication.
 
 ## Ouvrir l'application
 
