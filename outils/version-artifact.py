@@ -25,7 +25,7 @@ texte = re.sub(r'<!-- Sécurité dans la page[^>]*-->\s*<meta http-equiv="Conten
 # L'installation et le mode hors ligne n'existent que dans la version en ligne (GitHub Pages, Netlify).
 texte = re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>\s*', '', texte)
 texte = re.sub(r'<meta name="(apple-mobile-web-app-title|mobile-web-app-capable|apple-mobile-web-app-capable)"[^>]*>\s*', '', texte)
-titre = "<title>Les chefs d'équipe</title>\n"
+titre = "<title>CreaTeams</title>\n"
 texte = titre + texte.replace(titre, '', 1)
 texte = texte.replace('</head>\n<body>\n', '', 1).replace('</body>\n</html>\n', '')
 

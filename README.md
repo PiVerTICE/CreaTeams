@@ -1,6 +1,6 @@
-# Les chefs d'équipe
+# CreaTeams
 
-Application web pour former des équipes au hasard devant la classe : l'outil désigne un chef d'équipe, qui choisit des cartes face cachée pour découvrir ses coéquipiers.
+CreaTeams est une application web pour former des équipes au hasard devant la classe : l'outil désigne un chef d'équipe, qui choisit des cartes face cachée pour découvrir ses coéquipiers.
 
 Tout tient dans un seul fichier, `index.html` (HTML, CSS et JavaScript, sans dépendance ni connexion réseau). Les illustrations (cinq dos de cartes : animaux, objets, espace, saisons, formes) sont des dessins SVG originaux intégrés au fichier. Les sons sont synthétisés par le navigateur : aucun fichier audio.
 
@@ -20,7 +20,7 @@ Tout tient dans un seul fichier, `index.html` (HTML, CSS et JavaScript, sans dé
 La page publiée sur claude.ai est construite à partir de `index.html` par :
 
 ```bash
-python3 outils/version-artifact.py chemin/vers/chefs-d-equipe.html
+python3 outils/version-artifact.py chemin/vers/createams.html
 ```
 
 Elle masque l'impression et le téléchargement, bloqués dans cette vue. « Copier les équipes » et « Copier la sauvegarde » les remplacent.
@@ -61,7 +61,7 @@ Le script copie `index.html` (la version complète, avec l'impression et le tél
 
 1. Ouvrir https://app.netlify.com/drop et y glisser le dossier `publication`.
 2. Netlify donne une adresse du type `nom-au-hasard.netlify.app`. Pour la garder, il faut un compte Netlify gratuit.
-3. Pour une adresse plus lisible, aller dans *Site configuration › Change site name*, par exemple `chefs-equipe-essai.netlify.app`.
+3. Pour une adresse plus lisible, aller dans *Site configuration › Change site name*, par exemple `createams-essai.netlify.app`.
 
 **Mise à jour** : relancer `python3 outils/preparer-publication.py`. Ensuite, dans Netlify, ouvrir l'onglet *Deploys* du site et y glisser de nouveau le dossier `publication`. L'adresse reste la même. Les listes des testeurs sont conservées, car elles sont dans leur navigateur et non sur Netlify.
 
@@ -90,7 +90,7 @@ Les noms des élèves ne sont jamais envoyés au serveur : même en ligne, ils r
 | Compteur des binômes | classe et paire d'élèves |
 | Tirage en cours et dernier résultat | classe |
 
-Tout est enregistré dans le `localStorage` du navigateur, sous la clé `chefsEquipe.donnees.v1`. Effacer les données de navigation supprime les listes, qui ne se synchronisent pas entre appareils.
+Tout est enregistré dans le `localStorage` du navigateur, sous la clé `chefsEquipe.donnees.v1`. Effacer les données de navigation supprime les listes, qui ne se synchronisent pas entre appareils. La clé, le format des sauvegardes (`les-chefs-d-equipe`) et le nom du dossier gardent l'ancien nom de l'application (« Les chefs d'équipe ») : les classes déjà enregistrées et les anciennes sauvegardes restent ainsi lisibles.
 
 ### Sauvegarde et transfert entre appareils
 

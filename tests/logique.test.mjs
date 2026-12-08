@@ -1,4 +1,4 @@
-// Tests automatiques de la logique des Chefs d'équipe.
+// Tests automatiques de la logique de CreaTeams.
 // Lancement : node --test tests/   (Node 18 ou plus récent, aucune dépendance à installer)
 //
 // Le bloc <script id="logique"> est lu directement dans index.html : on teste exactement le code livré.

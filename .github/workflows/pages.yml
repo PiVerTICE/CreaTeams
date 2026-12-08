@@ -1,4 +1,4 @@
-# Publication des Chefs d'équipe sur GitHub Pages : à chaque envoi sur main, les tests sont lancés,
+# Publication de CreaTeams sur GitHub Pages : à chaque envoi sur main, les tests sont lancés,
 # le dossier publication/ est préparé puis mis en ligne (https://pivertice.github.io/CreaTeams/).
 # Si un test échoue, rien n'est publié : la version en ligne reste la précédente.
 name: Publication sur GitHub Pages

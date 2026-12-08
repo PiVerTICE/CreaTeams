@@ -1,6 +1,6 @@
 {
-  "name": "Les chefs d'équipe",
-  "short_name": "Chefs d'équipe",
+  "name": "CreaTeams",
+  "short_name": "CreaTeams",
   "description": "Former des équipes au hasard : un chef d'équipe choisit des cartes cachées pour découvrir ses coéquipiers.",
   "lang": "fr",
   "start_url": "./",
